@@ -1,8 +1,8 @@
-import 'package:contxt/screens/homescreens/homescreen.dart';
-import 'package:contxt/screens/homescreens/image_desc_screen.dart';
+import 'package:contxt/screens/post_images_screens/imgposts_homescreen.dart';
+import 'package:contxt/screens/post_images_screens/image_desc_screen.dart';
 import 'package:contxt/screens/profile_screens/edit_profile.dart';
 import 'package:contxt/screens/profile_screens/user_profile.dart';
-import 'package:contxt/screens/upload/imagepostupload.dart';
+import 'package:contxt/screens/upload/postupload.dart';
 import 'package:flutter/material.dart';
 
 Route<dynamic> screenRoutes(RouteSettings settings) {
@@ -39,9 +39,9 @@ Route<dynamic> screenRoutes(RouteSettings settings) {
           post: post,
         ),
       );
-    case PicPostUploadScreen.routeName:
+    case PostUploadScreen.routeName:
       return MaterialPageRoute(
-        builder: (context) => const PicPostUploadScreen(),
+        builder: (context) => const PostUploadScreen(),
       );
     default:
       return MaterialPageRoute(
