@@ -16,6 +16,18 @@ final authRepositoryProvider = Provider(
   ),
 );
 
+final firebaseAuthProvider = Provider<FirebaseAuth>((ref) {
+  return FirebaseAuth.instance;
+});
+
+final firebaseFirestoreProvider = Provider<FirebaseFirestore>((ref) {
+  return FirebaseFirestore.instance;
+});
+
+final firebaseStorageProvider = Provider<FirebaseStorage>((ref) {
+  return FirebaseStorage.instance;
+});
+
 class AuthRepository {
   final FirebaseAuth auth;
   final FirebaseFirestore firestore;
@@ -24,6 +36,8 @@ class AuthRepository {
       {required this.auth,
       required this.firestore,
       required this.firebaseStorage});
+
+  User? get currentUser => auth.currentUser;
 
   Future<Contxtuser?> getCurrentUserData() async {
     var userData = await firestore
@@ -89,14 +103,8 @@ class AuthRepository {
     }
   }
 
-  Future<String> updateProfile(
-    File? profileimage,
-    String username,
-    String bio,
-    String phno,
-    String uid,
-    Ref ref
-  ) async {
+  Future<String> updateProfile(File? profileimage, String username, String bio,
+      String phno, String uid, Ref ref) async {
     String res = 'Failure';
     String photoUrl = '';
 

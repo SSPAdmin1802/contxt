@@ -26,18 +26,19 @@ class ImageRepository {
       required this.ref});
 
   Future<String> uploadPicPost(
-      String description, File file, String uid) async {
+      String description, File file,String uploadtype, String uid) async {
     // asking uid here because we dont want to make extra calls to firebase auth when we can just get from our state management
     String res = "Some error occurred";
     try {
-      String postId = const Uuid().v1();
+      String postId = 'img_${const Uuid().v1()}';
       final photoUrl = await ref
           .read(authRepositoryProvider)
-          .storeFileToFirebase('Post_Picture/$uid/$postId', file);
+          .storeFileToFirebase('Post/$uid/$postId', file);
       ImgPostModel post = ImgPostModel(
         imgPostUrl: photoUrl,
         imgPostId: postId,
         imgPostDesc: description,
+        postType:uploadtype,
         likes: [],
         shares: [],
         uplodedTime: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -45,9 +46,23 @@ class ImageRepository {
         uplodrId: uid,
       );
       firestore.collection('Post_Picture').doc(postId).set(post.toMap());
-      res = "success";
+      res = await updateprofforpost(uid, postId);
+      // res = "success";
     } catch (err) {
       res = err.toString();
+    }
+    return res;
+  }
+
+  Future<String> updateprofforpost(String id, String postid) async {
+    String res = 'some error occurred';
+    try {
+      await firestore.collection('contxtusers').doc(id).update({
+        'posts': FieldValue.arrayUnion([postid])
+      });
+      res = "success";
+    } catch (err) {
+      res = 'Error updating profile ${err.toString()}';
     }
     return res;
   }
@@ -55,7 +70,7 @@ class ImageRepository {
 
 final imagePostsProvider = StreamProvider<List<ImgPostModel>>((ref) {
   final firestore = ref.watch(imageRepositoryProvider).firestore;
-  return firestore.collection('Post_Picture').snapshots().map((snapshot) {
+  return firestore.collection('Post_Picture').orderBy('uplodedTime', descending: true).snapshots().map((snapshot) {
     return snapshot.docs.map((doc) {
       return ImgPostModel.fromDocument(doc);
     }).toList();

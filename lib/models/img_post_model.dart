@@ -9,6 +9,7 @@ class ImgPostModel {
   final List comments;
   final String uplodrId;
   final String uplodedTime;
+  final String postType;
 
   ImgPostModel({
     required this.imgPostUrl,
@@ -19,6 +20,7 @@ class ImgPostModel {
     required this.shares,
     required this.comments,
     required this.imgPostId,
+    required this.postType,
   });
 
   factory ImgPostModel.fromDocument(DocumentSnapshot doc) {
@@ -31,6 +33,7 @@ class ImgPostModel {
       shares: List.from(doc['shares']),
       comments: List.from(doc['comments']),
       imgPostId: doc['imgPostId'],
+      postType: doc['postType'],
     );
   }
 
@@ -44,6 +47,7 @@ class ImgPostModel {
       'shares': shares,
       'comments': comments,
       'imgPostId': imgPostId,
+      'postType': postType,
     };
   }
 
@@ -57,6 +61,7 @@ class ImgPostModel {
       shares: List.from(map['shares'] ?? []),
       comments: List.from(map['comments'] ?? []),
       imgPostId: map['imgPostId'] ?? '',
+      postType: map['postType'] ?? '',
     );
   }
 }

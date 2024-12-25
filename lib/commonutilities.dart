@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -18,10 +19,40 @@ void showloader({required BuildContext context}) {
   );
 }
 
-Future<File?> getMedia(BuildContext context, ImageSource form) async {
+Future<File?> getFile(BuildContext context, FileType flTyp) async {
+  File? file;
+  try {
+    final pikdfile = await FilePicker.platform.pickFiles(type: flTyp);
+    if (pikdfile != null) {
+      file = File(pikdfile.files.single.path!);
+    }
+  } catch (e) {
+    if (context.mounted) {
+      showSnackBar(context: context, content: e.toString());
+    }
+  }
+  return file;
+}
+
+Future<File?> getImage(BuildContext context, ImageSource form) async {
   File? image;
   try {
     final pickedImage = await ImagePicker().pickImage(source: form);
+    if (pickedImage != null) {
+      image = File(pickedImage.path);
+    }
+  } catch (e) {
+    if (context.mounted) {
+      showSnackBar(context: context, content: e.toString());
+    }
+  }
+  return image;
+}
+
+Future<File?> getVideo(BuildContext context, ImageSource form) async {
+  File? image;
+  try {
+    final pickedImage = await ImagePicker().pickVideo(source: form);
     if (pickedImage != null) {
       image = File(pickedImage.path);
     }
@@ -49,7 +80,7 @@ Future<File?> selectImage(BuildContext context) async {
                 leading: const Icon(Icons.camera),
                 title: const Text('Camera'),
                 onTap: () async {
-                  selectedMedia = await getMedia(context, ImageSource.camera);
+                  selectedMedia = await getImage(context, ImageSource.camera);
                   if (!context.mounted) {
                     return;
                   }
@@ -60,7 +91,7 @@ Future<File?> selectImage(BuildContext context) async {
                 leading: const Icon(Icons.image),
                 title: const Text('Gallery'),
                 onTap: () async {
-                  selectedMedia = await getMedia(context, ImageSource.gallery);
+                  selectedMedia = await getImage(context, ImageSource.gallery);
                   if (!context.mounted) {
                     return;
                   }

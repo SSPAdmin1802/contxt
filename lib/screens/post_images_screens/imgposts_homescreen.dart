@@ -1,6 +1,6 @@
 import 'package:contxt/controllers/posts/imagepost_provider.dart';
 import 'package:contxt/widgets/imagepostcard.dart';
-import 'package:contxt/screens/upload/imagepostupload.dart';
+import 'package:contxt/screens/upload/postupload.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -65,7 +65,7 @@ class HomeScreen extends ConsumerWidget {
               // Handle add image button press
               Navigator.pushNamed(
                 context,
-                PicPostUploadScreen.routeName,
+                PostUploadScreen.routeName,
               );
             },
           ),
