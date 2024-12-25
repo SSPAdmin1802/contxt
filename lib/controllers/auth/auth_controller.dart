@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:contxt/controllers/auth_provider.dart';
+import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:contxt/models/user_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

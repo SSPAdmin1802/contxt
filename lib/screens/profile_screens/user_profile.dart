@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:contxt/controllers/auth_controller.dart';
-import 'package:contxt/controllers/auth_provider.dart';
+import 'package:contxt/controllers/auth/auth_controller.dart';
+import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:contxt/models/user_model.dart';
 import 'package:contxt/screens/profile_screens/edit_profile.dart';
 import 'package:flutter/material.dart';

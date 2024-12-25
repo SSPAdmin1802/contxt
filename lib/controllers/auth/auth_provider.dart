@@ -106,7 +106,7 @@ class AuthRepository {
             await storeFileToFirebase('UserProfilePic/$uid', profileimage);
       }
       Map<String, dynamic> updatedData = {
-        'username': username,
+        'usrName': username,
         'bio': bio,
         'phoneNumber': phno,
         'profilePic': photoUrl

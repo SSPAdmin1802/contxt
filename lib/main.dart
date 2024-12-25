@@ -1,5 +1,5 @@
 import 'package:contxt/commonutilities.dart';
-import 'package:contxt/screens/authscreen/mainlayout.dart';
+import 'package:contxt/screens/mainlayout.dart';
 import 'package:contxt/screens/authscreen/sign_in_up.dart';
 import 'package:contxt/firebase_options.dart';
 import 'package:contxt/screenroute.dart';
