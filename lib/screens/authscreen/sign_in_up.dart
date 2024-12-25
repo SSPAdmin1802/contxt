@@ -1,4 +1,4 @@
-import 'package:contxt/controllers/auth_controller.dart';
+import 'package:contxt/controllers/auth/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

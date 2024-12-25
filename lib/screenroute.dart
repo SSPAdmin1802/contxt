@@ -1,6 +1,8 @@
-import 'package:contxt/screens/homescreen.dart';
+import 'package:contxt/screens/homescreens/homescreen.dart';
+import 'package:contxt/screens/homescreens/image_desc_screen.dart';
 import 'package:contxt/screens/profile_screens/edit_profile.dart';
 import 'package:contxt/screens/profile_screens/user_profile.dart';
+import 'package:contxt/screens/upload/imagepostupload.dart';
 import 'package:flutter/material.dart';
 
 Route<dynamic> screenRoutes(RouteSettings settings) {
@@ -29,10 +31,18 @@ Route<dynamic> screenRoutes(RouteSettings settings) {
           profilePic: profilePic,
         ),
       );
-    // case HomeScreen.routeName:
-    //   return MaterialPageRoute(
-    //     builder: (context) => const HomeScreen(),
-    //   );
+    case FullScreenImage.routeName:
+      final arguments = settings.arguments as Map<String, dynamic>;
+      final post = arguments['post'];
+      return MaterialPageRoute(
+        builder: (context) => FullScreenImage(
+          post: post,
+        ),
+      );
+    case PicPostUploadScreen.routeName:
+      return MaterialPageRoute(
+        builder: (context) => const PicPostUploadScreen(),
+      );
     default:
       return MaterialPageRoute(
         builder: (context) => const Scaffold(
