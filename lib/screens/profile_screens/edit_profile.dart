@@ -60,7 +60,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         return;
       }
       showSnackBar(context: context, content: "Something went wrong");
-      Navigator.pop(context,null);
+      Navigator.pop(context, null);
     }
     String updres = await ref.read(authControllerProvider).updateProfile(
           proimg,
@@ -73,18 +73,18 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       if (!context.mounted) {
         return;
       }
-      final edtdusr={
-        'username':usrname,
-        'bio':bioo,
-        'phonenumber':phno,
-        'profimg':proimg,
+      final edtdusr = {
+        'username': usrname,
+        'bio': bioo,
+        'phonenumber': phno,
+        'profimg': proimg,
       };
       setState(() {
         isloading = false;
       });
       showSnackBar(context: context, content: "Profile Updated");
-      
-      Navigator.pop(context,edtdusr);
+
+      Navigator.pop(context, edtdusr);
     } else {
       setState(() {
         isloading = false;
@@ -117,8 +117,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           radius: 50,
                           backgroundImage: widget.profilePic != ''
                               ? NetworkImage(widget.profilePic)
-                              : Image.asset('assets/images/sampleprof.jpeg')
-                                  as ImageProvider,
+                              : const AssetImage(
+                                  'assets/images/sampleprof.jpeg'),
                         ),
                       if (profimg != null)
                         CircleAvatar(
