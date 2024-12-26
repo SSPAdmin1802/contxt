@@ -39,6 +39,10 @@ class AuthRepository {
 
   User? get currentUser => auth.currentUser;
 
+   currentUserAuth() {
+    return FirebaseAuth.instance.currentUser!;
+  }
+
   Future<Contxtuser?> getCurrentUserData() async {
     var userData = await firestore
         .collection('contxtusers')

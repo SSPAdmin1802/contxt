@@ -1,5 +1,5 @@
 import 'package:contxt/commonutilities.dart';
-import 'package:contxt/controllers/auth/auth_controller.dart';
+import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:contxt/controllers/posts/audiopost_provider.dart';
 import 'package:contxt/controllers/posts/imagepost_provider.dart';
 import 'package:contxt/controllers/posts/videopost_provider.dart';
@@ -65,18 +65,18 @@ class _PicPostUploadScreenState extends ConsumerState<PostUploadScreen> {
     setState(() {
       isLoading = true;
     });
-    final userid = await ref.watch(authControllerProvider).getUserData();
-    if (userid == null) return;
+    final curuser = ref.watch(authRepositoryProvider).currentUser;
+    if (curuser == null) return;
     String upldres = '';
     if (mediaType == 'Image') {
       upldres = await ref.read(imageRepositoryProvider).uploadPicPost(
-          _captionController.text, _mediaFile!, mediaType, userid.userId);
+          _captionController.text, _mediaFile!, mediaType, curuser.uid);
     } else if (mediaType == 'Video') {
       upldres = await ref.read(videoRepositoryProvider).uploadVdoPost(
-          _captionController.text, _mediaFile!, mediaType, userid.userId);
+          _captionController.text, _mediaFile!, mediaType, curuser.uid);
     } else if (mediaType == 'Audio') {
       upldres = await ref.read(audioRepositoryProvider).uploadAdoPost(
-          _captionController.text, _mediaFile!, mediaType, userid.userId);
+          _captionController.text, _mediaFile!, mediaType, curuser.uid);
     }
 
     // Clear the form
