@@ -1,9 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:contxt/commonutilities.dart';
 import 'package:contxt/controllers/anam_provider/anam_chat_provider.dart';
+import 'package:contxt/controllers/samvad/samvad_controller.dart';
 import 'package:contxt/controllers/samvad/samvad_provider.dart';
+import 'package:contxt/screens/samvad/callscreen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:stream_video_flutter/stream_video_flutter.dart' as calstream;
 
 class Anamuser extends ConsumerStatefulWidget {
   const Anamuser({
@@ -26,21 +29,29 @@ class _AnamuserState extends ConsumerState<Anamuser> {
   String patnrId = '';
   String chtid = '';
   bool isloading = false;
-  late CollectionReference chatref = firestore
-        .collection('AnamChats')
-        .doc(widget.chatId)
-        .collection('chats');
+  late CollectionReference chatref =
+      firestore.collection('AnamChats').doc(widget.chatId).collection('chats');
   final TextEditingController _controller = TextEditingController();
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
   @override
   void initState() {
     super.initState();
-    // chatref = firestore
-    //     .collection('AnamChats')
-    //     .doc(widget.chatId)
-    //     .collection('chats');
+    setcalstream();
     listenQueduserChange();
+  }
+
+  setcalstream() async {
+    final user = calstream.User(
+      info: calstream.UserInfo(id: widget.userId), // User name
+      // Add other required fields as per the SDK's User class
+    );
+    final curusertoken = await fetchUserToken(widget.userId);
+    calstream.StreamVideo(
+      'tst7fbyqpb3s', // Stream ID or video ID
+      user: user, // Use the SDK's User object
+      userToken: curusertoken,
+    );
   }
 
   void sendMessage(String userId, String message) {
@@ -133,6 +144,33 @@ class _AnamuserState extends ConsumerState<Anamuser> {
     }
   }
 
+  Future<void> _createAudioRoom() async {
+    // Set up our call object
+    final call = calstream.StreamVideo.instance.makeCall(
+      callType: calstream.StreamCallType.audioRoom(),
+      id: chtid == '' ? widget.chatId : chtid,
+    );
+
+    final result = await call.getOrCreate(); // Call object is created
+
+    if (result.isSuccess) {
+      await call.join(); // Our local app user can join and receive events
+      await call
+          .goLive(); // Allow others to see and join the call (exit backstage mode)
+      if (mounted) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => AudioRoomScreen(
+              audioRoomCall: call,
+            ),
+          ),
+        );
+      }
+    } else {
+      debugPrint('Not able to create a call.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // StreamBuilder<QuerySnapshot>(
@@ -160,7 +198,7 @@ class _AnamuserState extends ConsumerState<Anamuser> {
           ),
           IconButton(
             icon: const Icon(Icons.call),
-            onPressed: () {},
+            onPressed: () => _createAudioRoom(),
           ),
           IconButton(
             icon: const Icon(Icons.exit_to_app),
