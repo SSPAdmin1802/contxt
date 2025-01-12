@@ -45,6 +45,8 @@ dependencies:
   video_player: ^2.9.2
   file_picker: ^8.1.6
   just_audio: ^0.9.42
+  http: ^1.2.2
+
 
 dev_dependencies:
   flutter_test:

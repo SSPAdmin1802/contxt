@@ -1,7 +1,9 @@
+import 'package:contxt/controllers/samvad/samvad_controller.dart';
 import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:contxt/models/trendtalk_model.dart';
 import 'package:contxt/screens/trendtalks/trendtalks_chat_screen.dart';
-import 'package:contxt/screens/trendtalks/trendtalks_create_screen.dart';
+import 'package:flutter/foundation.dart';
+// import 'package:contxt/screens/trendtalks/trendtalks_create_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +16,18 @@ class TTListScreen extends ConsumerWidget {
     final curuser = ref.watch(authRepositoryProvider).currentUser;
     if (curuser == null) return const CircularProgressIndicator();
 
+    void connectUser(String userId) async {
+      String token = await fetchUserToken(userId);
+
+      // await client.connectUser (
+      //   User(id: userId), // Replace with your user ID
+      //   token, // Use the generated user token
+      // );
+      if (kDebugMode) {
+        print('tookeen:$token');
+      }
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('TrendTalks'),
@@ -21,10 +35,11 @@ class TTListScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.add),
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const CreateTTScreen()),
-              );
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(builder: (context) => const CreateTTScreen()),
+              // );
+              connectUser(curuser.uid);
             },
           ),
         ],
