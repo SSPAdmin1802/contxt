@@ -26,17 +26,20 @@ class _AnamuserState extends ConsumerState<Anamuser> {
   String patnrId = '';
   String chtid = '';
   bool isloading = false;
-  late CollectionReference chatref;
+  late CollectionReference chatref = firestore
+        .collection('AnamChats')
+        .doc(widget.chatId)
+        .collection('chats');
   final TextEditingController _controller = TextEditingController();
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
   @override
   void initState() {
     super.initState();
-    chatref = firestore
-        .collection('AnamChats')
-        .doc(widget.chatId)
-        .collection('chats');
+    // chatref = firestore
+    //     .collection('AnamChats')
+    //     .doc(widget.chatId)
+    //     .collection('chats');
     listenQueduserChange();
   }
 

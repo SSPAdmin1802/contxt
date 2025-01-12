@@ -46,8 +46,7 @@ dependencies:
   file_picker: ^8.1.6
   just_audio: ^0.9.42
   http: ^1.2.2
-  stream_video_flutter: ^0.6.0
-  stream_chat_flutter: ^8.3.0
+
 
 dev_dependencies:
   flutter_test:

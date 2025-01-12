@@ -78,8 +78,8 @@ class AnamRepository {
           .get();
       if (conectedusrs.isNotEmpty) {
         String chat = '';
-        for (dynamic userString in conectedusrs) {
-          final users = userString.id.split('###');
+        for (final userString in conectedusrs) {
+          final users = userString['chatid'].split('###');
           if (users.contains(userid)) {
             String user = users[0] == userid ? users[1] : users[0];
             chat = '$user###${users[2]}'; // gives partner id and chatid
@@ -90,10 +90,11 @@ class AnamRepository {
         if (chat.isNotEmpty) {
           return chat;
         }
-      } {
+      }
+      {
         if (queddata.exists) {
           dynamic ranuser = await getRandomUsers(userid);
-          if(ranuser==null){
+          if (ranuser == null) {
             return 'failure : please try after some time';
           }
           String ctid = creatchatid();
@@ -152,10 +153,12 @@ class AnamRepository {
             .collection('AnamconectedUsers')
             .doc(conedusrs[0].id)
             .delete();
-            await firestore
-            .collection('AnamChats')
-            .doc(chatid)
-            .delete();
+        final documentRef = firestore.collection('AnamChats').doc(chatid);
+        final documentSnapshot = await documentRef.get();
+        if (documentSnapshot.exists) {
+          await documentRef.delete();
+        }
+
         return 'success';
       }
     } catch (err) {
