@@ -12,7 +12,7 @@ final chatServiceProvider = Provider<ChatService>((ref) {
 });
 
 class ChatService {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  // final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   getChats() {}
 }
 
@@ -422,7 +422,7 @@ class SamvadRepository {
     try {
       await documentReference.delete();
     } catch (eer) {
-      print(eer);
+      return(eer);
     }
   }
 }
