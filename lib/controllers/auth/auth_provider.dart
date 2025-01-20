@@ -37,9 +37,15 @@ class AuthRepository {
       required this.firestore,
       required this.firebaseStorage});
 
-  User? get currentUser => auth.currentUser;
+  User? currUsr;
 
-   currentUserAuth() {
+  setCurUser() {
+    currUsr = auth.currentUser;
+  }
+
+  User? get currentUser => currUsr;
+
+  currentUserAuth() {
     return FirebaseAuth.instance.currentUser!;
   }
 

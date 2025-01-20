@@ -1,1 +1,41 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"contxt-985ae","appId":"1:82003059289:android:b28013554b664c5ce2c748","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"contxt-985ae","configurations":{"android":"1:82003059289:android:b28013554b664c5ce2c748","ios":"1:82003059289:ios:590c8efec4b5ea05e2c748","macos":"1:82003059289:ios:590c8efec4b5ea05e2c748","web":"1:82003059289:web:4b4cafc4c8a7f5efe2c748","windows":"1:82003059289:web:6c8f9684d207e2cce2c748"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "contxt-985ae",
+          "appId": "1:82003059289:android:b28013554b664c5ce2c748",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "contxt-985ae",
+          "configurations": {
+            "android": "1:82003059289:android:b28013554b664c5ce2c748",
+            "ios": "1:82003059289:ios:590c8efec4b5ea05e2c748",
+            "macos": "1:82003059289:ios:590c8efec4b5ea05e2c748",
+            "web": "1:82003059289:web:4b4cafc4c8a7f5efe2c748",
+            "windows": "1:82003059289:web:6c8f9684d207e2cce2c748"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run lint"
+      ]
+    }
+  ]
+}

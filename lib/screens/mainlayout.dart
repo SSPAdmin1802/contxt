@@ -1,14 +1,16 @@
 import 'package:contxt/constant_items.dart';
+import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class MainLayout extends StatefulWidget {
+class MainLayout extends ConsumerStatefulWidget {
   const MainLayout({super.key});
   @override
-  State<MainLayout> createState() => _MainLayoutState();
+  ConsumerState<MainLayout> createState() => _MainLayoutState();
 }
 
-class _MainLayoutState extends State<MainLayout> {
+class _MainLayoutState extends ConsumerState<MainLayout> {
   int _page = 0;
   late PageController pageController; // for tabs animation
 
@@ -16,6 +18,7 @@ class _MainLayoutState extends State<MainLayout> {
   void initState() {
     super.initState();
     pageController = PageController();
+    ref.read(authRepositoryProvider).setCurUser();
   }
 
   @override
