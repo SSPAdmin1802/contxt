@@ -1,5 +1,5 @@
 import 'package:contxt/models/img_post_model.dart';
-import 'package:contxt/screens/post_images_screens/image_desc_screen.dart';
+import 'package:contxt/screens/homescreens/post_images_screens/image_desc_screen.dart';
 import 'package:flutter/material.dart';
 
 class PostCard extends StatelessWidget {

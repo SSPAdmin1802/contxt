@@ -1,5 +1,5 @@
 import 'package:contxt/controllers/posts/videopost_provider.dart';
-import 'package:contxt/screens/post_videos_screens/videocardscreen.dart';
+import 'package:contxt/screens/homescreens/post_videos_screens/videocardscreen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,7 +10,6 @@ class VideoListScreen extends ConsumerWidget {
     final videoAsyncValue = ref.watch(videoPostsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Videos')),
       body: videoAsyncValue.when(
         data: (videos) {
           return ListView.builder(

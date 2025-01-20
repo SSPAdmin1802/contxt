@@ -11,13 +11,13 @@ class MainLayout extends ConsumerStatefulWidget {
 }
 
 class _MainLayoutState extends ConsumerState<MainLayout> {
-  int _page = 0;
+  int _page = 2;
   late PageController pageController; // for tabs animation
 
   @override
   void initState() {
     super.initState();
-    pageController = PageController();
+    pageController = PageController(initialPage:2);
     ref.read(authRepositoryProvider).setCurUser();
   }
 
@@ -42,6 +42,7 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: PageView(
+       physics: const NeverScrollableScrollPhysics(),
         controller: pageController,
         onPageChanged: onPageChanged,
         children: layoutScreens,
@@ -49,36 +50,36 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
       bottomNavigationBar: CupertinoTabBar(items: <BottomNavigationBarItem>[
         BottomNavigationBarItem(
           icon: Icon(
-            Icons.home,
+            Icons.assignment_outlined,
             color: (_page == 0) ? Colors.black : Colors.blueGrey,
           ),
           label: '',
         ),
         BottomNavigationBarItem(
-            icon: Icon(
-              Icons.search,
-              color: (_page == 1) ? Colors.black  : Colors.blueGrey,
-            ),
-            label: '',
-            ),
-        BottomNavigationBarItem(
-            icon: Icon(
-              Icons.add_circle,
-              color: (_page == 2) ? Colors.black  : Colors.blueGrey,
-            ),
-            label: '',
-            ),
-        BottomNavigationBarItem(
           icon: Icon(
-            Icons.favorite,
-            color: (_page == 3) ? Colors.black  : Colors.blueGrey,
+            Icons.connect_without_contact,
+            color: (_page == 1) ? Colors.black : Colors.blueGrey,
           ),
           label: '',
         ),
         BottomNavigationBarItem(
           icon: Icon(
-            Icons.person,
-            color: (_page == 4) ? Colors.black  : Colors.blueGrey,
+            Icons.home,
+            color: (_page == 2) ? Colors.black : Colors.blueGrey,
+          ),
+          label: '',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(
+            Icons.forum_sharp,
+            color: (_page == 3) ? Colors.black : Colors.blueGrey,
+          ),
+          label: '',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(
+            Icons.sensor_occupied_sharp,
+            color: (_page == 4) ? Colors.black : Colors.blueGrey,
           ),
           label: '',
         )

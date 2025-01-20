@@ -1,5 +1,5 @@
 import 'package:contxt/controllers/posts/audiopost_provider.dart';
-import 'package:contxt/screens/post_audio_screens/audioplayer_card.dart';
+import 'package:contxt/screens/homescreens/post_audio_screens/audioplayer_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,11 +9,7 @@ class AudioListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final audioFilesAsyncValue = ref.watch(audioFilesProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Audio Files'),
-      ),
-      body: audioFilesAsyncValue.when(
+    return Scaffold(      body: audioFilesAsyncValue.when(
         data: (audioFiles) {
           return ListView.builder(
               itemCount: audioFiles.length,
