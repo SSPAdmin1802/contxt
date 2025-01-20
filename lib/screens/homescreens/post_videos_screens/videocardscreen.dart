@@ -1,5 +1,5 @@
 import 'package:contxt/models/video_post_model.dart';
-import 'package:contxt/screens/post_videos_screens/video_desc_screen.dart';
+import 'package:contxt/screens/homescreens/post_videos_screens/video_desc_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
