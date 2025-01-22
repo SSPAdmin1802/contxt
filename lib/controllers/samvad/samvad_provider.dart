@@ -1,4 +1,3 @@
-import 'package:contxt/models/samvad.dart';
 import 'package:contxt/models/samvadchats.dart';
 import 'dart:math';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -7,19 +6,44 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:uuid/uuid.dart';
 
-final chatServiceProvider = Provider<ChatService>((ref) {
-  return ChatService();
+// final chatServiceProvider = Provider<ChatService>((ref) {
+//   return ChatService();
+// });
+
+final chatServiceProvider = StreamProvider<List<ChatModel>>((ref) {
+  final firestore = ref.watch(samvadRepositoryProvider).firestore;
+  return firestore
+      .collection('Chat_Messages')
+      .where('users',
+          arrayContains: FirebaseAuth.instance.currentUser!
+              .uid) // Filter documents where 'someField' array contains 'abcdddd'
+      .orderBy('updatedTime',
+          descending: true) // Order by 'uploadedTime' in descending order
+      .snapshots()
+      .map((snapshot) {
+    return snapshot.docs.map((doc) {
+      return ChatModel.fromDocument(
+          doc); // Convert each document to a ChatModel
+    }).toList();
+  });
 });
 
-class ChatService {
-  // final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  getChats() {}
-}
+// class ChatService {
+//   // final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+//   getChats() async {
+//     QuerySnapshot querySnapshot =
+//         await FirebaseFirestore.instance.collection('Chat_Messages').get();
+//     List<DocumentSnapshot> allDocuments = querySnapshot.docs;
 
-final chatListProvider = StreamProvider<List<Samvad>>((ref) {
-  final chatService = ref.watch(chatServiceProvider);
-  return chatService.getChats();
-});
+//     List<DocumentSnapshot> filteredDocuments = allDocuments
+//         .where((doc) => doc.id.contains(FirebaseAuth.instance.currentUser!.uid))
+//         .toList();
+
+//     return filteredDocuments;
+//   }
+// }
+
+
 
 final samvadRepositoryProvider = Provider((ref) => SamvadRepository(
     auth: FirebaseAuth.instance,
@@ -76,7 +100,7 @@ class SamvadRepository {
 
   Future<void> sendMessage(
       String chatId, String userId, String text, String partnerid) async {
-    SamvadChats chats = SamvadChats(
+    ChatModel chats = ChatModel(
       chatId: chatId,
       // chatSentOn:  FieldValue.serverTimestamp(),
       chatSentOn: DateTime.now(),
@@ -93,7 +117,7 @@ class SamvadRepository {
         .add(chats.toMap());
   }
 
-  Stream<List<SamvadChats>> getMessages(String chatId) {
+  Stream<List<ChatModel>> getMessages(String chatId) {
     return firestore
         .collection('Anam')
         .doc(chatId)
@@ -101,7 +125,7 @@ class SamvadRepository {
         .orderBy('chatSentOn')
         .snapshots()
         .map((snapshot) =>
-            snapshot.docs.map((doc) => SamvadChats.fromDocument(doc)).toList());
+            snapshot.docs.map((doc) => ChatModel.fromDocument(doc)).toList());
   }
 
   Future<List<List<String>>> getRandomConnections() async {
@@ -296,7 +320,8 @@ class SamvadRepository {
         if (chat.isNotEmpty) {
           return chat;
         }
-      }  {
+      }
+      {
         if (quedUsers.isNotEmpty) {
           await enterroom(day, userid);
           List<dynamic> ranusr = getRandomUsers(quedUsers, 1, userid);
@@ -422,7 +447,7 @@ class SamvadRepository {
     try {
       await documentReference.delete();
     } catch (eer) {
-      return(eer);
+      return (eer);
     }
   }
 }

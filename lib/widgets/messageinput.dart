@@ -40,7 +40,7 @@ class MessageInput extends StatelessWidget {
 
   void sendMessage(String userId, String message) {
     if (message.isNotEmpty) {
-      SamvadChats chat = SamvadChats(
+      ChatModel chat = ChatModel(
           chatId: chatId,
           chatSentOn: DateTime.now(),
           chatMsg: message,

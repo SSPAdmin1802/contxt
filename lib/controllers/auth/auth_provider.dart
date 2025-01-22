@@ -16,18 +16,6 @@ final authRepositoryProvider = Provider(
   ),
 );
 
-final firebaseAuthProvider = Provider<FirebaseAuth>((ref) {
-  return FirebaseAuth.instance;
-});
-
-final firebaseFirestoreProvider = Provider<FirebaseFirestore>((ref) {
-  return FirebaseFirestore.instance;
-});
-
-final firebaseStorageProvider = Provider<FirebaseStorage>((ref) {
-  return FirebaseStorage.instance;
-});
-
 class AuthRepository {
   final FirebaseAuth auth;
   final FirebaseFirestore firestore;
@@ -38,12 +26,15 @@ class AuthRepository {
       required this.firebaseStorage});
 
   User? currUsr;
+  Contxtuser? curruserdata;
 
   setCurUser() {
     currUsr = auth.currentUser;
+    getCurrentUserData();
   }
 
   User? get currentUser => currUsr;
+  Contxtuser? get currentUserData => curruserdata;
 
   currentUserAuth() {
     return FirebaseAuth.instance.currentUser!;
@@ -58,6 +49,7 @@ class AuthRepository {
     if (userData.data() != null) {
       user = Contxtuser.fromMap(userData.data()!);
     }
+    curruserdata=user;
     return user;
   }
 

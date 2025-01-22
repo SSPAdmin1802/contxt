@@ -1,5 +1,5 @@
 import 'package:contxt/commonutilities.dart';
-import 'package:contxt/screens/pple_perspective/pplprspective_controllers/pplprespective_controllers.dart';
+import 'package:contxt/controllers/pplprespective_controllers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';

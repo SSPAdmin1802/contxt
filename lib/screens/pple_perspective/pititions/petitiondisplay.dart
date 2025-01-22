@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:contxt/commonutilities.dart';
-import 'package:contxt/screens/pple_perspective/pplprspective_controllers/pplprespective_controllers.dart';
+import 'package:contxt/controllers/pplprespective_controllers.dart';
 import 'package:contxt/widgets/audio_widget.dart';
 import 'package:contxt/widgets/video_widget.dart';
 import 'package:dio/dio.dart';
