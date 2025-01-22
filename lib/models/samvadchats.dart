@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-class SamvadChats {
+class ChatModel {
   final String chatId;
   final DateTime chatSentOn;
   final String chatMsg;
@@ -8,8 +8,9 @@ class SamvadChats {
   final String chatSentBy;
   final String chatSentTo;
   final String chatMsgUrl;
+  final bool sentAsAnnonymus;
 
-  SamvadChats({
+  ChatModel({
     required this.chatId,
     required this.chatSentOn,
     required this.chatMsg,
@@ -17,6 +18,7 @@ class SamvadChats {
     required this.chatSentBy,
     required this.chatSentTo,
     required this.chatMsgUrl,
+    this.sentAsAnnonymus = false
   });
 
   Map<String, dynamic> toMap() {
@@ -28,11 +30,12 @@ class SamvadChats {
       'chatSentBy': chatSentBy,
       'chatSentTo': chatSentTo,
       'chatMsgUrl': chatMsgUrl,
+      'sentAsAnnonymus': sentAsAnnonymus
     };
   }
 
-  factory SamvadChats.fromMap(Map<String, dynamic> map) {
-    return SamvadChats(
+  factory ChatModel.fromMap(Map<String, dynamic> map) {
+    return ChatModel(
       chatId: map['chatId'] ?? '',
       chatSentOn: DateTime.parse(map['ttCreatedOn'] ?? ''),
       chatMsg: map['chatMsg'] ?? '',
@@ -40,11 +43,12 @@ class SamvadChats {
       chatSentBy: map['chatSentBy'] ?? '',
       chatSentTo: map['chatSentTo'] ?? '',
       chatMsgUrl: map['chatMsgUrl'] ?? '',
+      sentAsAnnonymus: map['sentAsAnnonymus'] ?? false
     );
   }
 
-  factory SamvadChats.fromDocument(DocumentSnapshot doc) {
-    return SamvadChats(
+  factory ChatModel.fromDocument(DocumentSnapshot doc) {
+    return ChatModel(
       chatId: doc['chatId'],
       chatSentOn: DateTime.parse(doc['chatSentOn']),
       chatMsg: doc['chatMsg'],
@@ -52,6 +56,7 @@ class SamvadChats {
       chatSentBy: doc['chatSentBy'],
       chatSentTo: doc['chatSentTo'],
       chatMsgUrl: doc['chatMsgUrl'],
+      sentAsAnnonymus: doc['sentAsAnnonymus'],
     );
   }
 }

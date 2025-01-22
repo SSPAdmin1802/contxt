@@ -1,4 +1,4 @@
-import 'package:contxt/screens/pple_perspective/pplprspective_controllers/pplprespective_controllers.dart';
+import 'package:contxt/controllers/pplprespective_controllers.dart';
 import 'package:contxt/widgets/audio_widget.dart';
 import 'package:contxt/widgets/video_widget.dart';
 import 'package:flutter/material.dart';

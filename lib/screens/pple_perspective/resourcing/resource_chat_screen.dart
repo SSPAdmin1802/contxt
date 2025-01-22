@@ -1,7 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:contxt/commonutilities.dart';
 import 'package:contxt/models/user_model.dart';
-import 'package:contxt/screens/pple_perspective/pplprspective_controllers/pplprespective_controllers.dart';
+import 'package:contxt/controllers/pplprespective_controllers.dart';
 import 'package:contxt/widgets/audio_widget.dart';
 import 'package:contxt/widgets/messagebuble.dart';
 import 'package:contxt/widgets/video_widget.dart';

@@ -26,7 +26,7 @@ class ImageRepository {
       required this.ref});
 
   Future<String> uploadPicPost(
-      String description, File file,String uploadtype, String uid) async {
+      String description, File file, String uploadtype, String uid) async {
     // asking uid here because we dont want to make extra calls to firebase auth when we can just get from our state management
     String res = "Some error occurred";
     try {
@@ -38,7 +38,7 @@ class ImageRepository {
         imgPostUrl: photoUrl,
         imgPostId: postId,
         imgPostDesc: description,
-        postType:uploadtype,
+        postType: uploadtype,
         likes: [],
         shares: [],
         uplodedTime: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -66,11 +66,71 @@ class ImageRepository {
     }
     return res;
   }
+
+  Future<String> likeRdislikePost(dynamic post) async {
+    String res = 'some error occurred';
+    try {
+      final user = auth.currentUser;
+      if (user == null) {
+        return 'Failure: Please try later';
+      }
+      if (post.likes.contains(user.uid)) {
+        await firestore.collection('Post_Picture').doc(post.imgPostId).update({
+          'likes': FieldValue.arrayRemove([auth.currentUser!.uid])
+        });
+      } else {
+        await firestore.collection('Post_Picture').doc(post.imgPostId).update({
+          'likes': FieldValue.arrayUnion([auth.currentUser!.uid])
+        });
+      }
+      res = 'Success';
+    } on FirebaseException catch (err) {
+      res = 'Failure: ${err.message}';
+    }
+    return res;
+  }
+
+  Future<String> postComment(String collection, String postId, String text,
+      String uid, String name, String profilePic) async {
+    String res = "Some error occurred";
+    try {
+      if (text.isNotEmpty) {
+        // if the likes list contains the user uid, we need to remove it
+        String commentId = const Uuid().v1();
+        firestore
+            .collection(collection)
+            .doc(postId)
+            .collection('comments')
+            .doc(commentId)
+            .set({
+          'usrPic': profilePic,
+          'usrName': name,
+          'usrId': uid,
+          'comment': text,
+          'commentId': commentId,
+          'commentedOn': DateTime.now(),
+          'likes': [],
+          'dislikes': [],
+          'reports': []
+        });
+        res = 'success';
+      } else {
+        res = "Please enter text";
+      }
+    } catch (err) {
+      res = err.toString();
+    }
+    return res;
+  }
 }
 
 final imagePostsProvider = StreamProvider<List<ImgPostModel>>((ref) {
   final firestore = ref.watch(imageRepositoryProvider).firestore;
-  return firestore.collection('Post_Picture').orderBy('uplodedTime', descending: true).snapshots().map((snapshot) {
+  return firestore
+      .collection('Post_Picture')
+      .orderBy('uplodedTime', descending: true)
+      .snapshots()
+      .map((snapshot) {
     return snapshot.docs.map((doc) {
       return ImgPostModel.fromDocument(doc);
     }).toList();
