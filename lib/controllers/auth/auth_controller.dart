@@ -28,18 +28,18 @@ class AuthController {
     return user;
   }
 
-  void signUpUser(BuildContext context, String emailAddress, String password,
+   signUpUser(BuildContext context, String emailAddress, String password,
       String userName) {
     authRepository.signUpUser(context, emailAddress, password, userName);
   }
 
-  void signInUser(BuildContext context, String emailAddress, String password) {
-    authRepository.signInUser(
-      context,
-      emailAddress,
-      password,
-    );
-  }
+  //  signInUser(BuildContext context, String emailAddress, String password) {
+  //   authRepository.signInUser(
+  //     context,
+  //     emailAddress,
+  //     password,
+  //   );
+  // }
 
   updateProfile(
     File? profileimage,

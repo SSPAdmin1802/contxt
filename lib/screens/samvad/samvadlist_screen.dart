@@ -3,10 +3,12 @@
 import 'package:contxt/commonutilities.dart';
 import 'package:contxt/controllers/anam_provider/anam_chat_provider.dart';
 import 'package:contxt/controllers/auth/auth_provider.dart';
+import 'package:contxt/controllers/chatprovider.dart';
 import 'package:contxt/models/samvad.dart';
 import 'package:contxt/models/user_model.dart';
 import 'package:contxt/screens/chatscreens/chatscreen.dart';
 import 'package:contxt/screens/samvad/anamuser.dart';
+import 'package:contxt/widgets/usersearch_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -42,6 +44,22 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
       userData = user;
       _isLoading = false;
     });
+  }
+
+  void _showSearchDialog() async {
+    final selectedUser = await showDialog<DocumentSnapshot>(
+      context: context,
+      builder: (BuildContext context) {
+        return const SearchUsersDialog();
+      },
+    );
+
+    if (selectedUser != null) {
+      if (!mounted) return;
+      // Handle the selected user data
+      // print('Selected User: ${selectedUser ['usrName']}');
+      ref.read(chatRepositoryProvider).fetchchatdetails(context,ref, selectedUser['userId']);
+    }
   }
 
   void enterAnam(WidgetRef ref, BuildContext context) async {
@@ -153,14 +171,14 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
                   final otherUser = chat.user1.contains(currentUserId)
                       ? chat.user2[1] //.firstWhere((id) => id != currentUserId)
                       : chat
-                          .user1[0]; //.firstWhere((id) => id != currentUserId);
+                          .user1[1]; //.firstWhere((id) => id != currentUserId);
                   final otherUserId = chat.user1.contains(currentUserId)
                       ? chat.user2.firstWhere((id) => id != currentUserId)
                       : chat.user1.firstWhere((id) => id != currentUserId);
                   final bool ishiidden =
-                      chat.isAnonymus && chat.anonymusFor != userData!.userId
-                          ? false
-                          : true;
+                      chat.isAnonymus && chat.anonymusFor == userData!.userId
+                          ? true
+                          : false;
 
                   return ListTile(
                     leading: CircleAvatar(
@@ -172,7 +190,9 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
                     ),
                     title: ishiidden
                         ? const Text("Anonymous User")
-                        : Text(otherUser),
+                        : !ishiidden && chat.isAnonymus
+                            ? Text(otherUser + ' As Anonymus')
+                            : Text(otherUser),
                     subtitle: Text(chat.lastmsg),
                     onTap: () {
                       Navigator.push(
@@ -181,14 +201,10 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
                           builder: (context) => ChatScreen(
                             chatId: chat.chatId,
                             sndrUsrName: userData!.usrName,
-                            rcvrUsrName: ishiidden ? "Anonymus User" : otherUser,
+                            rcvrUsrName:
+                                ishiidden ? "Anonymus User" : otherUser,
                             senderId: currentUserId,
                             receiverId: otherUserId,
-                            // isAnonymus: chat.isAnonymus,
-                            // anonymus:User  chat.anonymusFor ,
-                            // chatId: chat.id,
-                            // userId: chat.userId,
-                            // userName: chat.userName,
                           ),
                         ),
                       );
@@ -202,22 +218,23 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
       ),
       floatingActionButton: Stack(
         children: [
-          // Positioned(
-          //   bottom: 100.0, // Adjust this value to control the vertical spacing
-          //   right: 20.0,
-          //   child: FloatingActionButton(
-          //       onPressed: () {
-          //         // Action for the first button
-          //         enterAnam(ref, context);
-          //       },
-          //       child: const Icon(Icons.web)),
-          // ),
+          Positioned(
+            bottom: 100.0, // Adjust this value to control the vertical spacing
+            right: 20.0,
+            child: FloatingActionButton(
+                onPressed: () {
+                  // Action for the first button
+                  enterAnam(ref, context);
+                },
+                child: const Icon(Icons.web)),
+          ),
           Positioned(
             bottom: 20.0, // Positioned below the first button
             right: 20.0,
             child: FloatingActionButton(
                 onPressed: () {
                   // Action for the second button
+                  _showSearchDialog();
                 },
                 child: const Icon(Icons.message_outlined)),
           ),

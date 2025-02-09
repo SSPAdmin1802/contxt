@@ -49,7 +49,7 @@ class AuthRepository {
     if (userData.data() != null) {
       user = Contxtuser.fromMap(userData.data()!);
     }
-    curruserdata=user;
+    curruserdata = user;
     return user;
   }
 
@@ -88,20 +88,27 @@ class AuthRepository {
     }
   }
 
-  void signInUser(
-    BuildContext context,
+  signInUser(
     String emailAddress,
     String password,
   ) async {
     try {
       await auth.signInWithEmailAndPassword(
           email: emailAddress, password: password);
+      return "Success";
     } on FirebaseAuthException catch (err) {
-      if (!context.mounted) return;
-      showSnackBar(context: context, content: err.message!);
+      return 'Failure: ${err.message} ';
     } catch (e) {
-      if (!context.mounted) return;
-      showSnackBar(context: context, content: e.toString());
+      return 'Failure: ${e.toString()} ';
+    }
+  }
+
+  resetPassword(String emailId) async {
+    try {
+      await auth.sendPasswordResetEmail(email: emailId);
+      return 'Success';
+    } on FirebaseAuthException catch (e) {
+      return 'failure: ${e.message!}';
     }
   }
 
@@ -137,5 +144,28 @@ class AuthRepository {
     TaskSnapshot snap = await uploadTask;
     String downloadUrl = await snap.ref.getDownloadURL();
     return downloadUrl;
+  }
+
+  Future<List<Contxtuser>> fetchUsers(
+      {String? searchQuery, int limit = 10, Contxtuser? lastUser}) async {
+    Query query =
+        firestore.collection('contxtusers').orderBy('usrName').limit(limit);
+
+    // Apply search query if provided
+    if (searchQuery != null && searchQuery.isNotEmpty) {
+      query = query
+          .where('usrName', isGreaterThanOrEqualTo: searchQuery)
+          .where('usrName', isLessThanOrEqualTo: '$searchQuery\uf8ff');
+    }
+
+    // Apply pagination
+    if (lastUser != null) {
+      query = query.startAfter([lastUser.usrName]);
+    }
+
+    QuerySnapshot snapshot = await query.get();
+    return snapshot.docs
+        .map((doc) => Contxtuser.fromMap(doc.data() as Map<String, dynamic>))
+        .toList();
   }
 }

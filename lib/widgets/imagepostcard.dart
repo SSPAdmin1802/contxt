@@ -1,9 +1,7 @@
-import 'package:contxt/commonutilities.dart';
 import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:contxt/controllers/chatprovider.dart';
 import 'package:contxt/controllers/posts/imagepost_provider.dart';
 import 'package:contxt/models/img_post_model.dart';
-import 'package:contxt/screens/chatscreens/chatscreen.dart';
 import 'package:contxt/screens/homescreens/comments_screen.dart';
 import 'package:contxt/screens/homescreens/post_images_screens/image_desc_screen.dart';
 import 'package:flutter/material.dart';
@@ -57,51 +55,14 @@ class PostCard extends ConsumerWidget {
                     }),
                 IconButton(
                     icon: const Icon(Icons.share_sharp), onPressed: () {}),
-                // if (post.uplodrId != user.userId)
-                IconButton(
-                    icon: const Icon(Icons.question_mark),
-                    onPressed: () async {
-                      final List chats = await ref
-                          .read(chatRepositoryProvider)
-                          .fetchUsrChats(post.uplodrId, false);
-                      if (!context.mounted) return;
-                      if (chats.contains('Failure')) {
-                        showSnackBar(
-                            context: context,
-                            content: 'Failed to fetch data, try again later');
-                      }
-                      if (chats.isNotEmpty) {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                              builder: (context) => ChatScreen(
-                                    chatId: chats[0].chatId,
-                                    rcvrUsrName:
-                                        chats[0].user1.contains(user.userId)
-                                            ? chats[0].user2[1]
-                                            : chats[0].user1[1],
-                                    sndrUsrName:
-                                        chats[0].user1.contains(user.userId)
-                                            ? chats[0].user1[1]
-                                            : chats[0].user2[1],
-                                    // userName: post.uplodrId,///need to send the uploader name, uploader profurl
-                                    receiverId: post.uplodrId,
-                                    senderId: user.userId,
-                                  )),
-                        );
-                      } else {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                              builder: (context) => ChatScreen(
-                                    chatId: user.userId + post.uplodrId,
-                                    rcvrUsrName: 'shiva',
-                                    sndrUsrName: 'shivanew',
-                                    // userName: post.uplodrId,///need to send the uploader name, uploader profurl
-                                    receiverId: post.uplodrId,
-                                    senderId: user.userId,
-                                  )),
-                        );
-                      }
-                    }),
+                if (post.uplodrId != user.userId)
+                  IconButton(
+                      icon: const Icon(Icons.question_mark),
+                      onPressed: () {
+                        ref
+                            .read(chatRepositoryProvider)
+                            .fetchchatdetails(context, ref, post.uplodrId);
+                      }),
                 IconButton(
                     icon: const Icon(Icons.question_answer),
                     onPressed: () {
