@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ChatsListModel {
   final String chatId;
+  final List users;
   final List user1;
   final List user2;
   final String lastmsg;
@@ -12,6 +13,7 @@ class ChatsListModel {
 
   ChatsListModel({
     required this.chatId,
+    required this.users,
     required this.user1,
     required this.user2,
     required this.lastmsg,
@@ -24,6 +26,7 @@ class ChatsListModel {
   factory ChatsListModel.fromMap(Map<String, dynamic> map) {
     return ChatsListModel(
       chatId: map['chatId'],
+      users: List.from(map['users']),
       user1: map['user1'],
       user2: map['user2'],
       lastmsg: map['lastmsg'],
@@ -32,5 +35,18 @@ class ChatsListModel {
       isAnonymus: map['isAnonymus'],
       lastMsgSentBy: map['lastMsgSentBy'],
     );
+  }
+  Map<String, dynamic> toJson() {
+    return {
+      'chatId': chatId,
+      'users': users,
+      'user1': user1,
+      'user2': user2,
+      'lastmsg': lastmsg,
+      'lastMsgSentOn': lastMsgSentOn,
+      'anonymusFor': anonymusFor,
+      'isAnonymus': isAnonymus,
+      'lastMsgSentBy': lastMsgSentBy,
+    };
   }
 }

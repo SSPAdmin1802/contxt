@@ -13,11 +13,13 @@ class MainLayout extends ConsumerStatefulWidget {
 class _MainLayoutState extends ConsumerState<MainLayout> {
   int _page = 2;
   late PageController pageController; // for tabs animation
+  final Color color2 = const HSLColor.fromAHSL(1, 0, 0, 1).toColor();
+  final Color color1 = const HSLColor.fromAHSL(1, 191, 0.05, 0.40).toColor();
 
   @override
   void initState() {
     super.initState();
-    pageController = PageController(initialPage:2);
+    pageController = PageController(initialPage: 2);
     ref.read(authRepositoryProvider).setCurUser();
   }
 
@@ -41,11 +43,23 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: PageView(
-       physics: const NeverScrollableScrollPhysics(),
-        controller: pageController,
-        onPageChanged: onPageChanged,
-        children: layoutScreens,
+      body: Container(
+        decoration:const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+               Color(0xff60696b),
+              Color(0xffFFFFFF),
+            ],
+          ),
+        ),
+        child: PageView(
+          physics: const NeverScrollableScrollPhysics(),
+          controller: pageController,
+          onPageChanged: onPageChanged,
+          children: layoutScreens,
+        ),
       ),
       bottomNavigationBar: CupertinoTabBar(items: <BottomNavigationBarItem>[
         BottomNavigationBarItem(

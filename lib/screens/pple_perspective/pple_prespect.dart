@@ -310,8 +310,8 @@ class _PeoplePerspectiveScreen extends ConsumerState<PeoplePerspectiveScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (groupData['resoucingDescription'] != null)
-                  Text(groupData['resoucingDescription'].substring(0, 30) +
-                      '...'),
+                  Text(groupData['resoucingDescription'].length>30? groupData['resoucingDescription'].substring(0, 30) +
+                      '...':groupData['resoucingDescription']),
                 const SizedBox(height: 4),
                 Text(
                   'Created by: ${groupData['createdBy']}',

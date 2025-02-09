@@ -36,13 +36,14 @@ class PetitionDetails extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Extract the media URLs from the petition data
     final List<dynamic> mediaUrls = petition['mediaUrls'] ?? [];
+    final currusr=ref.read(pplprespectiveRepositoryProvider).auth.currentUser!.uid;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(petition['title']),
         actions: [
-          if (petition['createdBy'] ==
-              ref.read(pplprespectiveRepositoryProvider).auth.currentUser!.uid)
+          if (petition['createdBy'] ==currusr
+              )
             IconButton(
               icon: const Icon(Icons.delete, size: 40.0),
               onPressed: () async {
@@ -88,6 +89,13 @@ class PetitionDetails extends ConsumerWidget {
               // Signatures
               Text(
                 'Signatures: ${petition['signatures'].length}',
+                style: const TextStyle(fontSize: 18.0),
+              ),
+              const SizedBox(height: 16.0),
+
+              // Signatures
+              Text(
+                'Opposition: ${petition['disagrees'].length}',
                 style: const TextStyle(fontSize: 18.0),
               ),
               const SizedBox(height: 16.0),
@@ -143,13 +151,13 @@ class PetitionDetails extends ConsumerWidget {
                 }),
               ],
               const SizedBox(height: 16.0),
-              if (!petition['signatures'].contains('userId'))
+              if (!petition['signatures'].contains(currusr))
                 ElevatedButton(
                     onPressed: () async {
                       final String res = await ref
                           .read(pplprespectiveRepositoryProvider)
                           .petSignorunsign(petid, 'Sign',
-                              petition['disagrees'].contains('userId'));
+                              petition['disagrees'].contains(currusr),currusr);
                       if (res == 'Success') {
                         if (context.mounted) {
                           showSnackBar(
@@ -168,13 +176,13 @@ class PetitionDetails extends ConsumerWidget {
                       }
                     },
                     child: const Text('Sign Petition')),
-              if (!petition['disagrees'].contains('userId'))
+              if (!petition['disagrees'].contains(currusr))
                 ElevatedButton(
                     onPressed: () async {
                       final String res = await ref
                           .read(pplprespectiveRepositoryProvider)
                           .petSignorunsign(petid, 'unsign',
-                              petition['signatures'].contains('userId'));
+                              petition['signatures'].contains(currusr),currusr);
                       if (res == 'Success') {
                         if (context.mounted) {
                           showSnackBar(

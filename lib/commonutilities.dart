@@ -4,6 +4,31 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+// lib/colors.dart
+
+class AppColors {
+  static const Color darkBlue = Color(0xFF036666);
+  static const Color deepTeal = Color(0xFF14746F);
+  static const Color teal = Color(0xFF248277);
+  static const Color blueGreen = Color(0xFF358F80);
+  static const Color greenBlue = Color(0xFF469D89);
+  static const Color paleTeal = Color(0xFF56AB91);
+  static const Color lightTeal = Color(0xFF67B99A);
+  static const Color paleGreen = Color(0xFF78C6A3);
+  static const Color lightGreen = Color(0xFF88D4AB);
+  static const Color pastelGreen = Color(0xFF99E2B4);
+  static const Color pastelPurple = Color(0xFFBEE9E8);
+  static const Color deepPurple = Color(0xFF0C0A3E);
+  static const Color paleLavender = Color(0xFFDCCCFF);
+  static const Color lightLavender = Color(0xFFF6F2FF);
+  static const Color paleBlue = Color(0xFFB5E2FA);
+  static const Color teeal = Color(0xFF0FA3B1);
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color darkGray = Color(0xFF252323);
+  static const Color lightGray = Color(0xFFD9D9D9);
+  static const Color mediumGray = Color(0xFF353535);
+}
+
 void showSnackBar({required BuildContext context, required String content}) {
   ScaffoldMessenger.of(context).clearSnackBars();
   ScaffoldMessenger.of(context).showSnackBar(

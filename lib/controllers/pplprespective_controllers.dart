@@ -88,7 +88,7 @@ class PplprespectiveRepository {
     return res;
   }
 
-  Future<String> petSignorunsign(String petid, String type, bool exist) async {
+  Future<String> petSignorunsign(String petid, String type, bool exist,userId) async {
     String res = '';
     try {
       if (type == 'Sign') {
@@ -97,7 +97,7 @@ class PplprespectiveRepository {
             .doc(petid)
             .update({
           'signatures': FieldValue.arrayUnion(
-              ['userId']), // Add userId to the signatures array
+              [userId]), // Add userId to the signatures array
         });
         if (exist) {
           await FirebaseFirestore.instance
@@ -105,7 +105,7 @@ class PplprespectiveRepository {
               .doc(petid)
               .update({
             'disagrees': FieldValue.arrayRemove(
-                ['userId']), // Add userId to the signatures array
+                [userId]), // Add userId to the signatures array
           });
         }
         res = 'Success';
@@ -115,7 +115,7 @@ class PplprespectiveRepository {
             .doc(petid)
             .update({
           'disagrees': FieldValue.arrayUnion(
-              ['userId']), // Add userId to the signatures array
+              [userId]), // Add userId to the signatures array
         });
         if (exist) {
           await FirebaseFirestore.instance
@@ -123,7 +123,7 @@ class PplprespectiveRepository {
               .doc(petid)
               .update({
             'signatures': FieldValue.arrayRemove(
-                ['userId']), // Add userId to the signatures array
+                [userId]), // Add userId to the signatures array
           });
         }
         res = 'Success';
@@ -137,7 +137,7 @@ class PplprespectiveRepository {
   Future<String> createPoll(pollItems, title, desc, enddate) async {
     String res = '';
     try {
-      final List<Map<String, dynamic>> polldata = pollItems.map((item) {
+      final List<dynamic> polldata = pollItems.map((item) {
         return {
           'pollDesc': item.description,
           'pollId': const Uuid().v1(),
@@ -185,7 +185,7 @@ class PplprespectiveRepository {
 
   pollVoting(String option, pollId, doc) async {
     // Assuming you have a way to identify the current user
-    String userId = 'current_user_id'; // Replace with actual user ID
+    String userId = auth.currentUser!.uid; // Replace with actual user ID
 
     try {
       // Step 1: Retrieve the document
