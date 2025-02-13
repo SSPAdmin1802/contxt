@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class VdoPostModel {
   final String vdoPostId;
-  final String vdoPostDesc;
+  final List vdoPostDesc;
   final String vdoPostUrl;
   final String uploadedTime;
   final String uplodrId;
@@ -32,7 +32,7 @@ class VdoPostModel {
       shares: List.from(data['shares'] ?? []),
       comments: List.from(data['comments'] ?? []),
       vdoPostId: data['vdoPostId'] ?? '',
-      vdoPostDesc: data['vdoPostDesc'] ?? '',
+      vdoPostDesc: List.from(data['vdoPostDesc'] ?? []),
       postType: data['postType'] ?? '',
     );
   }
@@ -46,7 +46,7 @@ class VdoPostModel {
       postType: doc['postType'],
       vdoPostUrl: doc['vdoPostUrl'],
       vdoPostId: doc['vdoPostId'],
-      vdoPostDesc: doc['vdoPostDesc'],
+      vdoPostDesc: List.from(doc['vdoPostDesc']),
       uploadedTime: doc['uploadedTime'],
     );
   }

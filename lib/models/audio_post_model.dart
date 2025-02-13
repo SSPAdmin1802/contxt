@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class AdoPostModel {
   final String adoPostId;
-  final String adoPostDesc;
+  final List adoPostDesc;
   final String adoPostUrl;
   final String uploadedTime;
   final String uplodrId;
@@ -10,6 +10,7 @@ class AdoPostModel {
   final List likes;
   final List shares;
   final List comments;
+  final String adoData;
 
   AdoPostModel({
     required this.uplodrId,
@@ -21,6 +22,7 @@ class AdoPostModel {
     required this.adoPostDesc,
     required this.comments,
     required this.postType,
+    required this.adoData,
   });
 
   factory AdoPostModel.fromMap(Map<String, dynamic> data) {
@@ -32,8 +34,9 @@ class AdoPostModel {
       shares: List.from(data['shares'] ?? []),
       comments: List.from(data['comments'] ?? []),
       adoPostId: data['adoPostId'] ?? '',
-      adoPostDesc: data['adoPostDesc'] ?? '',
+      adoPostDesc: List.from(data['adoPostDesc'] ?? []),
       postType: data['postType'] ?? '',
+        adoData: data['adoData'] ?? '',
     );
   }
 
@@ -46,8 +49,9 @@ class AdoPostModel {
       postType: doc['postType'],
       adoPostUrl: doc['adoPostUrl'],
       adoPostId: doc['adoPostId'],
-      adoPostDesc: doc['adoPostDesc'],
+      adoPostDesc: List.from(doc['adoPostDesc']),
       uploadedTime: doc['uploadedTime'],
+      adoData: doc['adoData'],
     );
   }
   Map<String, dynamic> toMap() {
@@ -61,6 +65,7 @@ class AdoPostModel {
       'adoPostId': adoPostId,
       'adoPostDesc': adoPostDesc,
       'uploadedTime': uploadedTime,
+       'adoData': adoData,
     };
   }
 }

@@ -9,14 +9,20 @@ class AudioListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final audioFilesAsyncValue = ref.watch(audioFilesProvider);
 
-    return Scaffold(      body: audioFilesAsyncValue.when(
+    return Scaffold(
+      body: audioFilesAsyncValue.when(
         data: (audioFiles) {
-          return ListView.builder(
-              itemCount: audioFiles.length,
-              itemBuilder: (context, index) {
-                return AudioCard(audioFile: audioFiles[index]);
-              },
-            );
+          return GridView.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2, // 3 items in a row
+            ),
+        
+            padding:const EdgeInsets.all(5),
+            itemCount: audioFiles.length,
+            itemBuilder: (context, index) {
+              return AudioCard(audioFile: audioFiles[index]);
+            },
+          );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => Center(child: Text('Error: $error')),

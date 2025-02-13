@@ -67,7 +67,7 @@ class _LandingScreenState extends State<LandingScreen> {
               // Handle add image button press
               Navigator.pushNamed(
                 context,
-                PostUploadScreen.routeName,
+                PostScreen.routeName,
               );
             },
           ),

@@ -25,12 +25,21 @@ class VideoRepository {
       required this.firebaseStorage,
       required this.ref});
 
-
-       Future<String> uploadVdoPost(
-      String description, File file,String uploadtype, String uid) async {
+  Future<String> uploadVdoPost(
+      List description, File file, String uploadtype, String uid) async {
     // asking uid here because we dont want to make extra calls to firebase auth when we can just get from our state management
     String res = "Some error occurred";
+    List desc = [];
+    for (var data in description) {
+      desc.add(data.text);
+    }
     try {
+      // String compstr = await ref
+      //     .read(imageRepositoryProvider)
+      //     .cmprsSlctdFile(file.path, 'Video');
+      // if (compstr == 'Failure') return 'Failure to upload post';
+
+      // File cmprsdFile = File(compstr);
       String postId = 'vid_${const Uuid().v1()}';
       final videoUrl = await ref
           .read(authRepositoryProvider)
@@ -38,28 +47,25 @@ class VideoRepository {
       VdoPostModel post = VdoPostModel(
         vdoPostUrl: videoUrl,
         vdoPostId: postId,
-        vdoPostDesc: description,
-        postType:uploadtype,
+        vdoPostDesc: desc,
+        postType: uploadtype,
         likes: [],
         shares: [],
-        uploadedTime: DateTime.now().millisecondsSinceEpoch.toString(),
+        uploadedTime: DateTime.now().toString(),
         comments: [],
         uplodrId: uid,
       );
       firestore.collection('Post_Video').doc(postId).set(post.toMap());
-      res = await ref.read(imageRepositoryProvider).updateprofforpost(uid, postId);
+      res = await ref
+          .read(imageRepositoryProvider)
+          .updateprofforpost(uid, postId);
       // res = "success";
     } catch (err) {
       res = err.toString();
     }
     return res;
   }
-
 }
-// final videoPostsProvider = FutureProvider<List<VdoPostModel>>((ref) async {
-//   final snapshot = await FirebaseFirestore.instance.collection('Post_Video').orderBy('uplodedTime', descending: true).get();
-//   return snapshot.docs.map((doc) => VdoPostModel.fromMap(doc.data())).toList();
-// });
 
 final videoPostsProvider = StreamProvider<List<VdoPostModel>>((ref) {
   return FirebaseFirestore.instance

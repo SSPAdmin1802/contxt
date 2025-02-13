@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class ImgPostModel {
   final String imgPostUrl;
   final String imgPostId;
-  final String imgPostDesc;
+  final List imgPostDesc;
   final List likes;
   final List shares;
   final List comments;
@@ -28,7 +28,7 @@ class ImgPostModel {
       imgPostUrl: doc['imgPostUrl'],
       uplodrId: doc['uplodrId'],
       uplodedTime: doc['uplodedTime'],
-      imgPostDesc: doc['imgPostDesc'],
+      imgPostDesc: List.from(doc['imgPostDesc']),
       likes: List.from(doc['likes']),
       shares: List.from(doc['shares']),
       comments: List.from(doc['comments']),
@@ -56,7 +56,7 @@ class ImgPostModel {
       imgPostUrl: map['imgPostUrl'] ?? '',
       uplodrId: map['uplodrId'] ?? '',
       uplodedTime: map['uplodedTime'] ?? '',
-      imgPostDesc: map['imgPostDesc'] ?? '',
+      imgPostDesc: List.from(map['imgPostDesc'] ?? ''),
       likes: List.from(map['likes'] ?? []),
       shares: List.from(map['shares'] ?? []),
       comments: List.from(map['comments'] ?? []),

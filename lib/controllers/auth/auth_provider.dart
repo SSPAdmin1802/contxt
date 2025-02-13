@@ -53,6 +53,19 @@ class AuthRepository {
     return user;
   }
 
+    Future<Contxtuser?> getotherUserData(String userId) async {
+    var userData = await firestore
+        .collection('contxtusers')
+        .doc(userId)
+        .get();
+    Contxtuser? user;
+    if (userData.data() != null) {
+      user = Contxtuser.fromMap(userData.data()!);
+    }
+    curruserdata = user;
+    return user;
+  }
+
   void exitapp() {
     auth.signOut();
   }

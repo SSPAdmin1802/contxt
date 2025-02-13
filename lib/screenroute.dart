@@ -39,9 +39,9 @@ Route<dynamic> screenRoutes(RouteSettings settings) {
           post: post,
         ),
       );
-    case PostUploadScreen.routeName:
+    case PostScreen.routeName:
       return MaterialPageRoute(
-        builder: (context) => const PostUploadScreen(),
+        builder: (context) => const PostScreen(),
       );
     default:
       return MaterialPageRoute(

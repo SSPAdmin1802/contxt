@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -5,8 +6,10 @@ import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:contxt/models/img_post_model.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import 'package:video_compress/video_compress.dart';
 
 final imageRepositoryProvider = Provider((ref) => ImageRepository(
     auth: FirebaseAuth.instance,
@@ -26,22 +29,31 @@ class ImageRepository {
       required this.ref});
 
   Future<String> uploadPicPost(
-      String description, File file, String uploadtype, String uid) async {
+      List description, File file, String uploadtype, String uid) async {
     // asking uid here because we dont want to make extra calls to firebase auth when we can just get from our state management
     String res = "Some error occurred";
+    List desc = [];
+    for (var data in description) {
+      desc.add(data.text);
+    }
+    String compstr = await cmprsSlctdFile(file.path, 'Image');
+    if (compstr == 'Failure') return 'Failure to upload post';
+
+    File cmprsdFile = File(compstr);
+
     try {
       String postId = 'img_${const Uuid().v1()}';
       final photoUrl = await ref
           .read(authRepositoryProvider)
-          .storeFileToFirebase('Post/$uid/$postId', file);
+          .storeFileToFirebase('Post/$uid/$postId', cmprsdFile);
       ImgPostModel post = ImgPostModel(
         imgPostUrl: photoUrl,
         imgPostId: postId,
-        imgPostDesc: description,
+        imgPostDesc: desc,
         postType: uploadtype,
         likes: [],
         shares: [],
-        uplodedTime: DateTime.now().millisecondsSinceEpoch.toString(),
+        uplodedTime: DateTime.now().toString(),
         comments: [],
         uplodrId: uid,
       );
@@ -52,6 +64,62 @@ class ImageRepository {
       res = err.toString();
     }
     return res;
+  }
+
+  Future<String> cmprsSlctdFile(String filePath, String type) async {
+    // Implement video compression logic here
+    Future<String> imgComprs(String filePath) async {
+      String path = 'Failure';
+      final tempDir = Directory.systemTemp;
+      final tempFile = '${tempDir.path}/compressed_image.jpg';
+
+      await FlutterImageCompress.compressAndGetFile(
+        filePath,
+        tempFile,
+        quality: 30,
+      );
+
+      path = tempFile;
+      // }
+      return path;
+    }
+
+    Future<String> vdoComprs(String filePath) async {
+      try {
+        final file = File(filePath);
+        if (await file.exists()) {
+          final compressedFile = await VideoCompress.compressVideo(filePath,
+              quality: VideoQuality.MediumQuality);
+          if (compressedFile != null) {
+            return compressedFile.path!;
+          }
+        }
+      } catch (err) {
+        return err.toString();
+      }
+      return 'Failure';
+    }
+
+    // Method to convert audio file to binary string
+    Future<String> audioFileToBinaryString(String filePath) async {
+      final bytes = File(filePath).readAsBytesSync();
+      return base64Encode(bytes); // Convert bytes to a base64 string
+    }
+
+    final compressedFile = type == "Video"
+        ? vdoComprs(filePath)
+        : type == "Image"
+            ? imgComprs(filePath)
+            : audioFileToBinaryString(filePath);
+    return compressedFile;
+  }
+
+  // Method to convert binary string back to audio file
+  Future<File> binaryStringToAudioFile(
+      String binaryString, String outputPath) async {
+    final bytes = base64Decode(binaryString); // Decode base64 string to bytes
+    final file = File(outputPath);
+    return file.writeAsBytes(bytes); // Write bytes to file
   }
 
   Future<String> updateprofforpost(String id, String postid) async {

@@ -3,26 +3,31 @@ import 'package:contxt/screens/homescreens/post_videos_screens/videocardscreen.d
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class VideoListScreen extends ConsumerWidget {
+class VideoListScreen extends ConsumerStatefulWidget {
   const VideoListScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final videoAsyncValue = ref.watch(videoPostsProvider);
+  ConsumerState<VideoListScreen> createState() => _VideoListScreenState();
+}
 
-    return Scaffold(
-      body: videoAsyncValue.when(
-        data: (videos) {
-          return ListView.builder(
-            itemCount: videos.length,
-            itemBuilder: (context, index) {
-              final video = videos[index];
-              return VideoCard(video: video);
-            },
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Error: $error')),
-      ),
-    );
-  }
+class _VideoListScreenState extends ConsumerState<VideoListScreen> {
+  PageController vdoPageController = PageController(initialPage: 0);
+
+  @override
+ Widget build(BuildContext context) {
+  final videoAsyncValue = ref.watch(videoPostsProvider);
+
+  return Scaffold(
+    body: videoAsyncValue.when(
+      data: (videos) {
+        return PageView(
+          scrollDirection: Axis.vertical,
+          controller: vdoPageController,
+          children: videos.map((video) => VideoCard(video: video)).toList(),
+        );
+      },
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, stack) => Center(child: Text('Error: $error')),
+    ),
+  );
+}
 }

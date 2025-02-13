@@ -7,83 +7,80 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:io';
-import 'package:image_picker/image_picker.dart';
+import 'package:video_player/video_player.dart'; // Importing video_player package
+import 'package:audioplayers/audioplayers.dart';
 
-class PostUploadScreen extends ConsumerStatefulWidget {
+class PostScreen extends ConsumerStatefulWidget {
   static const routeName = '/pic-post-upload-screen';
-  const PostUploadScreen({super.key});
+  const PostScreen({super.key});
   @override
-  ConsumerState<PostUploadScreen> createState() => _PicPostUploadScreenState();
+  ConsumerState<PostScreen> createState() => _PostScreenState();
 }
 
-class _PicPostUploadScreenState extends ConsumerState<PostUploadScreen> {
-  final TextEditingController _captionController = TextEditingController();
-  File? _mediaFile;
-  String mediaType = '';
+class _PostScreenState extends ConsumerState<PostScreen>
+    with SingleTickerProviderStateMixin {
   bool isLoading = false;
-  // final ImagePicker _picker = ImagePicker();
+  double opacity = 0.0; // Ensure opacity is a double
+  String? selectedType;
+  bool isInfo = false;
+  bool isadd = false;
+  String? selectedFile;
+  final List<TextEditingController> _captionControllers = [
+    TextEditingController()
+  ]; // Define at class level
+  VideoPlayerController? _videoController; // Controller for video playback
+  bool _isPlaying = false; // Track video playback state
+  late AnimationController
+      _animationController; // Define the animation controller
+  late AudioPlayer _audioPlayer = AudioPlayer();
+  final TextEditingController _textController = TextEditingController();
 
-  Future<void> _pickImage(BuildContext context) async {
-    final pickedFile = await getImage(context, ImageSource.gallery);
-    if (pickedFile != null) {
-      setState(() {
-        _mediaFile = File(pickedFile.path);
-      });
-    }
+  @override
+  void dispose() {
+    _animationController.dispose(); // Dispose of the animation controller
+    _videoController
+        ?.dispose(); // Dispose of the video controller if initialized
+    _audioPlayer.dispose();
+    super.dispose(); // Call the superclass dispose method
   }
 
-  Future<void> _pickVideo(BuildContext context) async {
-    final pickedFile = await getVideo(context, ImageSource.gallery);
-    if (pickedFile != null) {
-      setState(() {
-        _mediaFile = File(pickedFile.path);
-      });
+  Future<void> _uploadPost(BuildContext context) async {
+    if ((selectedFile == null &&
+            selectedType == null &&
+            _textController.text.isEmpty) ||
+        (selectedType != null &&
+            selectedType != 'Text' &&
+            selectedFile == null) ||
+        (selectedType == 'Text' && _textController.text.isEmpty)) {
+      showSnackBar(context: context, content: "Select the post to upload");
+      return;
     }
-  }
-
-  Future<void> _pickAudio(BuildContext context) async {
-    final pickedFile = await getFile(context, FileType.audio);
-    if (pickedFile != null) {
-      setState(() {
-        _mediaFile = File(pickedFile.path);
-      });
-    }
-  }
-
-  Future<void> _uploadImgPost(BuildContext context, String mediaType) async {
-    // Reference storageRef =
-    //     FirebaseStorage.instance.ref().child('posts/$fileName');
-    // await storageRef.putFile(_mediaFile!);
-    // String imageUrl = await storageRef.getDownloadURL();
-
-    // // Save post data to Firestore
-    // await FirebaseFirestore.instance.collection('posts').add({
-    //   'caption': _captionController.text,
-    //   'imageUrl': imageUrl,
-    //   'timestamp': FieldValue.serverTimestamp(),
-    // });
     setState(() {
       isLoading = true;
     });
     final curuser = ref.watch(authRepositoryProvider).currentUser;
     if (curuser == null) return;
     String upldres = '';
-    if (mediaType == 'Image') {
+    if (selectedType == 'Image') {
       upldres = await ref.read(imageRepositoryProvider).uploadPicPost(
-          _captionController.text, _mediaFile!, mediaType, curuser.uid);
-    } else if (mediaType == 'Video') {
+          _captionControllers, File(selectedFile!), selectedType!, curuser.uid);
+    } else if (selectedType == 'Video') {
       upldres = await ref.read(videoRepositoryProvider).uploadVdoPost(
-          _captionController.text, _mediaFile!, mediaType, curuser.uid);
-    } else if (mediaType == 'Audio') {
+          _captionControllers, File(selectedFile!), selectedType!, curuser.uid);
+    } else if (selectedType == 'Audio') {
       upldres = await ref.read(audioRepositoryProvider).uploadAdoPost(
-          _captionController.text, _mediaFile!, mediaType, curuser.uid);
+          _captionControllers, File(selectedFile!), selectedType!, curuser.uid);
+    } else if (selectedType == 'Text') {
+      
     }
 
     // Clear the form
-    _captionController.clear();
+    _textController.clear();
+    _captionControllers.clear();
     setState(() {
       isLoading = false;
-      _mediaFile = null;
+      selectedFile = null;
+      selectedType = null;
     });
 
     if (upldres == 'success') {
@@ -103,91 +100,497 @@ class _PicPostUploadScreenState extends ConsumerState<PostUploadScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Upload Post'),
+        title: const Text('New Screen'),
+        actions: [
+          IconButton(
+              onPressed: () {
+                _uploadPost(context);
+              },
+              icon: const Icon(Icons.upload_sharp))
+        ],
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
+      body: Center(
+          child: Stack(children: [
+        selectedFile == null && selectedType == null
+            ? Center(
+                child: Text(
+                    'Selected Type: $selectedType\nSelected File: $selectedFile'))
+            : selectedFile == null && selectedType == 'Text'
+                ? _buildTextAreaDiaplay()
+                : _buildMediaDisplay(),
+        _buildInfoCard(),
+        if (selectedFile != null && isInfo && !isadd) _capDetails(),
+        if (selectedFile != null && !isInfo)
+          Positioned(
+            bottom: 16,
+            left: 16,
+            child: IconButton(
+              icon: const Icon(size: 30, color: Colors.white, Icons.info),
+              onPressed: () {
+                setState(() {
+                  opacity = 0.7;
+                  isInfo = true;
+                });
+              },
+            ),
+          ),
+        if (selectedFile != null && isInfo)
+          Positioned(
+            bottom: 16,
+            left: 16,
+            child: TextButton(
+              child: const Text(
+                'Close',
+                style: TextStyle(
+                    fontSize: 20,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold),
+              ),
+              onPressed: () {
+                setState(() {
+                  opacity = 0.0;
+                  isInfo = false;
+                });
+              },
+            ),
+          ),
+        if (selectedFile != null && isInfo)
+          Positioned(
+            bottom: 16,
+            left: 100,
+            child: TextButton(
+              child: const Text(
+                'Add',
+                style: TextStyle(
+                    fontSize: 20,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold),
+              ),
+              onPressed: () {
+                isadd = true;
+                _showDetailsDialog();
+              },
+            ),
+          ),
+      ])),
+    );
+  }
+
+  Widget _capDetails() {
+    return Center(
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.75,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            mainAxisSize: MainAxisSize.min,
+            children: _captionControllers.map((captn) {
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  _buildButton('Image'),
-                  _buildButton('Video'),
-                  _buildButton('Audio'),
+                  Text(
+                    captn.text,
+                    style: const TextStyle(color: Colors.white, fontSize: 20),
+                    softWrap: true,
+                    maxLines: null,
+                    overflow: TextOverflow.visible,
+                  ),
                 ],
-              ),
-              TextField(
-                controller: _captionController,
-                decoration: const InputDecoration(labelText: 'Caption'),
-              ),
-              const SizedBox(height: 16),
-              _mediaFile == null
-                  ? const Text('No Media selected.')
-                  // : Image.file(_mediaFile!),
-                  : const Text('Video selected'),
-              const SizedBox(height: 16),
-              if (!isLoading)
-                ElevatedButton(
-                  onPressed: () => {
-                    if (mediaType == '')
-                      {
-                        showSnackBar(
-                            context: context,
-                            content: 'Please select Mediatype')
-                      }
-                    else if (mediaType == 'Image')
-                      {_pickImage(context)}
-                    else if (mediaType == 'Video')
-                      {_pickVideo(context)}
-                    else if (mediaType == 'Audio')
-                      {_pickAudio(context)}
-                  },
-                  child: mediaType == ''
-                      ? const Text('Select Mediatype')
-                      : mediaType == 'Image'
-                          ? const Text('Select Image')
-                          : mediaType == 'Audio'
-                              ? const Text('Select Audio')
-                              : const Text('Select Video'),
-                ),
-              const SizedBox(height: 16),
-              if (!isLoading)
-                ElevatedButton(
-                  onPressed: () => {
-                    if (_mediaFile == null)
-                      {
-                        showSnackBar(
-                            context: context, content: 'Media file not picked')
-                      }
-                    else if (_captionController.text.isEmpty)
-                      {
-                        showSnackBar(
-                            context: context,
-                            content: 'Please provide description')
-                      }
-                    else
-                      _uploadImgPost(context, mediaType)
-                  },
-                  child: const Text('Upload Post'),
-                ),
-              if (isLoading) const CircularProgressIndicator(),
-            ],
+              );
+            }).toList(),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildButton(String title) {
-    return ElevatedButton(
-      onPressed: () {
-        setState(() {
-          mediaType = title;
-        });
+  Widget _buildInfoCard() {
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: Card(
+        color: const Color.fromARGB(182, 96, 90, 90),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(50),
+        ),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(2.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                TextButton(
+                  onPressed: () {
+                    selectedType = 'Video';
+                    _pickFile();
+                  },
+                  child: const Text('Video',
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold)),
+                ),
+                const VerticalDivider(
+                  thickness: 2.0,
+                ),
+                TextButton(
+                  onPressed: () {
+                    selectedType = 'Image';
+                    _pickFile();
+                  },
+                  child: const Text('Image',
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold)),
+                ),
+                const VerticalDivider(
+                  thickness: 2.0,
+                ),
+                TextButton(
+                  onPressed: () {
+                    selectedType = 'Audio';
+                    _pickFile();
+                  },
+                  child: const Text('Audio',
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold)),
+                ),
+                const VerticalDivider(
+                  thickness: 2.0,
+                ),
+                TextButton(
+                  onPressed: () {
+                    selectedType = 'Text';
+                  },
+                  child: const Text('Text',
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTextAreaDiaplay() {
+    return Center(
+      child: ColorFiltered(
+        colorFilter: ColorFilter.mode(
+            Colors.black.withOpacity(opacity), BlendMode.darken),
+        child: Container(
+          height: MediaQuery.of(context).size.height,
+          width: MediaQuery.of(context).size.width,
+          color: const Color.fromARGB(228, 249, 249, 249),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(top: 60, left: 10, right: 10),
+            child: TextField(
+              controller: _textController,
+              maxLines: null,
+              decoration: const InputDecoration(
+                hintText: 'Enter your text here...',
+                // border: ,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMediaDisplay() {
+    if (selectedType == 'Image') {
+      return ColorFiltered(
+        colorFilter: ColorFilter.mode(
+            Colors.black.withOpacity(opacity), BlendMode.darken),
+        child: _buildImageDisplay(),
+      );
+    } else if (selectedType == 'Audio') {
+      return ColorFiltered(
+        colorFilter: ColorFilter.mode(
+            Colors.black.withOpacity(opacity), BlendMode.darken),
+        child: _buildAudioDisplay(),
+      );
+    } else if (selectedType == 'Video') {
+      return ColorFiltered(
+        colorFilter: ColorFilter.mode(
+            Colors.black.withOpacity(opacity), BlendMode.darken),
+        child: _buildVideoDisplay(),
+      );
+    }
+
+    return Container();
+  }
+
+  Widget _buildImageDisplay() {
+    return Center(
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height,
+        width: MediaQuery.of(context).size.width,
+        child: Image.file(File(selectedFile!), fit: BoxFit.fill),
+      ),
+    );
+  }
+
+  Widget _buildAudioDisplay() {
+    return Container(
+      color: const Color.fromARGB(255, 56, 56, 56),
+      child: Center(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Rotating disc animation
+            AnimatedBuilder(
+              animation: _animationController,
+              builder: (context, child) {
+                return Transform.rotate(
+                  angle: !_isPlaying
+                      ? 0
+                      : _animationController.value *
+                          2 *
+                          3.14159, // Full rotation
+                  child: Container(
+                    width: MediaQuery.of(context).size.height,
+                    height: MediaQuery.of(context).size.width,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      image: DecorationImage(
+                        image: AssetImage(
+                          'assets/images/music_back_disc.png',
+                        ),
+                      ),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        'Disc Label',
+                        style: TextStyle(color: Colors.black, fontSize: 16),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            // Network image in the center
+            Positioned(
+              child: CircleAvatar(
+                radius: MediaQuery.of(context).size.width / 5,
+                backgroundImage: const NetworkImage(
+                  'https://image-processor-storage.s3.us-west-2.amazonaws.com/images/3cf61c1011912a2173ea4dfa260f1108/halo-of-neon-ring-illuminated-in-the-stunning-landscape-of-yosemite.jpg',
+                ), // Replace with actual image URL
+              ),
+            ),
+            // Play and Pause buttons
+            Positioned(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    icon: Icon(
+                      _isPlaying ? Icons.pause : Icons.play_arrow,
+                      size: 50,
+                      color: Colors.white,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _isPlaying
+                            ? _audioPlayer.pause()
+                            : _audioPlayer.play(DeviceFileSource(
+                                selectedFile!)); // Updated to use DeviceFileSource
+                        _isPlaying = !_isPlaying;
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVideoDisplay() {
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height,
+          maxWidth: MediaQuery.of(context).size.width),
+      child: Stack(
+        fit: StackFit.loose,
+        children: [
+          (_videoController != null &&
+                  _videoController!.value.size.width >
+                      _videoController!.value.size.height)
+              ? Transform.rotate(
+                  angle: 1.5708,
+                  alignment: Alignment.center,
+                  child: Transform.scale(
+                      scaleX: 1.92,
+                      scaleY: 0.525,
+                      child: VideoPlayer(_videoController!)),
+                )
+              : _videoController != null
+                  ? VideoPlayer(_videoController!)
+                  : Container(),
+          if (!isInfo && selectedFile != null)
+            Positioned(
+              bottom: 16,
+              right: 16,
+              child: FloatingActionButton(
+                onPressed: () {
+                  setState(() {
+                    _isPlaying
+                        ? _videoController!.pause()
+                        : _videoController!.play();
+                    _isPlaying = !_isPlaying;
+                  });
+                },
+                child: Icon(_isPlaying ? Icons.pause : Icons.play_arrow),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _pickFile() async {
+    if (selectedType != null) {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        allowMultiple: false,
+        type: selectedType == 'Image'
+            ? FileType.image
+            : selectedType == 'Audio'
+                ? FileType.audio
+                : FileType.video,
+      );
+
+      if (result != null) {
+        final filesingle = result.files.single;
+
+        // Check file size
+        if (filesingle.size >
+            (selectedType == 'Video' ? 10 * 1024 * 1024 : 5 * 1024 * 1024)) {
+          // Handle file size validation
+          if (!mounted) return;
+          if (selectedType == 'Video') {
+            showSnackBar(
+                context: context, content: 'File size exceeds 10 MB limit ');
+          } else {
+            showSnackBar(
+                context: context, content: 'File size exceeds 5 MB limit ');
+          }
+          return;
+        }
+
+        setState(
+          () {
+            selectedFile = result.files.single.path;
+            if (selectedType == 'Audio') {
+              _animationController = AnimationController(
+                duration: const Duration(minutes: 3), // Faster rotation
+
+                vsync: this,
+              )..repeat(); // Start the animation
+              _audioPlayer = AudioPlayer(); // Initialize the audio player
+            }
+            if (selectedType == 'Video') {
+              _videoController = VideoPlayerController.file(File(selectedFile!))
+                ..initialize().then(
+                  (_) {
+                    final duration = _videoController!.value.duration;
+                    if (duration.inMinutes > 5) {
+                      setState(() {
+                        selectedType = null;
+                        selectedFile = null;
+                      });
+                      if (!mounted) return;
+                      showSnackBar(
+                          context: context,
+                          content: 'Video length exceeds 5 minutes');
+                      return;
+                      // Handle video length validation
+                    }
+                  },
+                );
+            }
+          },
+        );
+      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a file type first.')),
+      );
+    }
+  }
+
+  void _showDetailsDialog() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            return AlertDialog(
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Provide Details'),
+                  IconButton(
+                    icon: const Icon(Icons.add),
+                    onPressed: () {
+                      setState(() {
+                        _captionControllers.add(TextEditingController());
+                      });
+                    },
+                  ),
+                ],
+              ),
+              content: SizedBox(
+                width: MediaQuery.of(context).size.width * 3,
+                height: MediaQuery.of(context).size.height * 0.5,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ..._captionControllers.map((controller) {
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: controller,
+                                maxLines: 2,
+                                decoration: const InputDecoration(
+                                    labelText: 'Enter Details'),
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete),
+                              onPressed: () {
+                                setState(() {
+                                  _captionControllers.remove(controller);
+                                });
+                              },
+                            ),
+                          ],
+                        );
+                      }),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    setState(() {
+                      isadd = false;
+                    });
+
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('Save'),
+                ),
+              ],
+            );
+          },
+        );
       },
-      child: Text(title),
     );
   }
 }
