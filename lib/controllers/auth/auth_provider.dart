@@ -53,11 +53,8 @@ class AuthRepository {
     return user;
   }
 
-    Future<Contxtuser?> getotherUserData(String userId) async {
-    var userData = await firestore
-        .collection('contxtusers')
-        .doc(userId)
-        .get();
+  Future<Contxtuser?> getotherUserData(String userId) async {
+    var userData = await firestore.collection('contxtusers').doc(userId).get();
     Contxtuser? user;
     if (userData.data() != null) {
       user = Contxtuser.fromMap(userData.data()!);
@@ -114,6 +111,29 @@ class AuthRepository {
     } catch (e) {
       return 'Failure: ${e.toString()} ';
     }
+  }
+
+  Future<String> sendFeedback(String feedback) async {
+    String res = '';
+    if (currentUser == null) {
+      final userdata = await getCurrentUserData();
+      try {
+        final feedbackdata = {
+          "feedback": feedback,
+          "senderId": userdata!.userId,
+          'senderName': userdata.usrName,
+          'sentOn': DateTime.now().toString(),
+        };
+        await firestore
+            .collection('FeedBack')
+            .doc(userdata.userId)
+            .set(feedbackdata);
+        res = 'Success';
+      } catch (err) {
+        res = err.toString();
+      }
+    }
+    return res;
   }
 
   resetPassword(String emailId) async {

@@ -55,7 +55,7 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Comments',
+          'Sugestions',
         ),
         centerTitle: false,
       ),

@@ -42,17 +42,23 @@ class ImageRepository {
     File cmprsdFile = File(compstr);
 
     try {
+      final userdata =
+          await ref.read(authRepositoryProvider).getCurrentUserData();
       String postId = 'img_${const Uuid().v1()}';
       final photoUrl = await ref
           .read(authRepositoryProvider)
           .storeFileToFirebase('Post/$uid/$postId', cmprsdFile);
       ImgPostModel post = ImgPostModel(
+        uplodrName: userdata!.usrName,
         imgPostUrl: photoUrl,
         imgPostId: postId,
         imgPostDesc: desc,
         postType: uploadtype,
-        likes: [],
+        best: [],
+        good: [],
+        angry: [],
         shares: [],
+        reports: [],
         uplodedTime: DateTime.now().toString(),
         comments: [],
         uplodrId: uid,
@@ -135,22 +141,78 @@ class ImageRepository {
     return res;
   }
 
-  Future<String> likeRdislikePost(dynamic post) async {
+  Future<String> likeRdislikePost(dynamic post, String reaction,
+      String collectionName, String postId) async {
     String res = 'some error occurred';
     try {
       final user = auth.currentUser;
       if (user == null) {
         return 'Failure: Please try later';
       }
-      if (post.likes.contains(user.uid)) {
-        await firestore.collection('Post_Picture').doc(post.imgPostId).update({
-          'likes': FieldValue.arrayRemove([auth.currentUser!.uid])
-        });
-      } else {
-        await firestore.collection('Post_Picture').doc(post.imgPostId).update({
-          'likes': FieldValue.arrayUnion([auth.currentUser!.uid])
+
+      if ((post.best.contains(user.uid) && reaction == 'Best') ||
+          (post.best.contains(user.uid) && reaction != 'Best')) {
+        await firestore.collection(collectionName).doc(postId).update({
+          'best': FieldValue.arrayRemove([auth.currentUser!.uid])
         });
       }
+      if (!post.best.contains(user.uid) && reaction == 'Best') {
+        await firestore.collection(collectionName).doc(postId).update({
+          'best': FieldValue.arrayUnion([auth.currentUser!.uid])
+        });
+      }
+      if ((post.good.contains(user.uid) && reaction == 'Good') ||
+          (post.good.contains(user.uid) && reaction != 'Good')) {
+        await firestore.collection(collectionName).doc(postId).update({
+          'good': FieldValue.arrayRemove([auth.currentUser!.uid])
+        });
+      }
+      if (!post.good.contains(user.uid) && reaction == 'Good') {
+        await firestore.collection(collectionName).doc(postId).update({
+          'good': FieldValue.arrayUnion([auth.currentUser!.uid])
+        });
+      }
+      if ((post.angry.contains(user.uid) && reaction == 'Angry') ||
+          (post.angry.contains(user.uid) && reaction != 'Angry')) {
+        await firestore.collection(collectionName).doc(postId).update({
+          'angry': FieldValue.arrayRemove([auth.currentUser!.uid])
+        });
+      }
+      if (!post.angry.contains(user.uid) && reaction == 'Angry') {
+        await firestore.collection(collectionName).doc(postId).update({
+          'angry': FieldValue.arrayUnion([auth.currentUser!.uid])
+        });
+      }
+      if ((post.reports.contains(user.uid) && reaction != 'Reports') ||
+          (post.reports.contains(user.uid) && reaction == 'Reports')) {
+        await firestore.collection(collectionName).doc(postId).update({
+          'reports': FieldValue.arrayRemove([auth.currentUser!.uid])
+        });
+      }
+      if (!post.reports.contains(user.uid) && reaction == 'Reports') {
+        await firestore.collection(collectionName).doc(postId).update({
+          'reports': FieldValue.arrayUnion([auth.currentUser!.uid])
+        });
+      }
+
+      // if (reaction == 'Best') {
+      //   if (post.best.contains(user.uid)) {
+      //     await firestore
+      //         .collection('Post_Picture')
+      //         .doc(post.imgPostId)
+      //         .update({
+      //       'likes': FieldValue.arrayRemove([auth.currentUser!.uid])
+      //     });
+      //   } else {
+      //     await firestore
+      //         .collection('Post_Picture')
+      //         .doc(post.imgPostId)
+      //         .update({
+      //       'likes': FieldValue.arrayUnion([auth.currentUser!.uid])
+      //     });
+      //   }
+      // }
+
       res = 'Success';
     } on FirebaseException catch (err) {
       res = 'Failure: ${err.message}';
@@ -199,8 +261,10 @@ final imagePostsProvider = StreamProvider<List<ImgPostModel>>((ref) {
       .orderBy('uplodedTime', descending: true)
       .snapshots()
       .map((snapshot) {
-    return snapshot.docs.map((doc) {
-      return ImgPostModel.fromDocument(doc);
-    }).toList();
+    // Client-side filtering:
+    return snapshot.docs
+        .map((doc) => ImgPostModel.fromDocument(doc))
+        .where((post) => post.reports.length <= 20) // Filter here
+        .toList();
   });
 });

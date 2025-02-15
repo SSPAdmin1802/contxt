@@ -12,3 +12,13 @@ List<Widget> layoutScreens = [
   const SamvadListScreen(),
   const UserProfileScreen(),
 ];
+
+Map reactions = {
+  'Best': 'assets/icons/reaction_best.png',
+  'Good': 'assets/icons/reaction_better.png',
+  'Angry': 'assets/icons/reaction_worst.png',
+  'Reports': 'assets/icons/reaction_report.png',
+  'Suggestion': 'assets/icons/reaction_ask.png',
+  'Message': 'assets/icons/chat_icon.png',
+  // 'Share': 'assets/icons/reaction_share.png',
+};

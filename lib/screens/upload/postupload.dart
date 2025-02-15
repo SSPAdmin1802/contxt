@@ -70,9 +70,7 @@ class _PostScreenState extends ConsumerState<PostScreen>
     } else if (selectedType == 'Audio') {
       upldres = await ref.read(audioRepositoryProvider).uploadAdoPost(
           _captionControllers, File(selectedFile!), selectedType!, curuser.uid);
-    } else if (selectedType == 'Text') {
-      
-    }
+    } else if (selectedType == 'Text') {}
 
     // Clear the form
     _textController.clear();
@@ -100,13 +98,29 @@ class _PostScreenState extends ConsumerState<PostScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('New Screen'),
+        title: const Text('Upload Post'),
         actions: [
-          IconButton(
-              onPressed: () {
-                _uploadPost(context);
-              },
-              icon: const Icon(Icons.upload_sharp))
+          if (!isLoading)
+            TextButton(
+                onPressed: () {
+                  _uploadPost(context);
+                },
+                child: const Row(
+                  children: [
+                    Text(
+                      'Upload',
+                      style: TextStyle(
+                          color:  Color.fromARGB(255, 253, 122, 62),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 20),
+                    ),
+                    Icon(
+                      Icons.upload,
+                      color: Color.fromARGB(255, 253, 122, 62),
+                      size: 26,
+                    )
+                  ],
+                ))
         ],
       ),
       body: Center(
@@ -298,7 +312,15 @@ class _PostScreenState extends ConsumerState<PostScreen>
   }
 
   Widget _buildMediaDisplay() {
-    if (selectedType == 'Image') {
+    if (isLoading) {
+      return ColorFiltered(
+        colorFilter: ColorFilter.mode(
+            Colors.black.withOpacity(opacity), BlendMode.darken),
+        child: const CircularProgressIndicator(
+          color: Colors.white,
+        ),
+      );
+    } else if (selectedType == 'Image') {
       return ColorFiltered(
         colorFilter: ColorFilter.mode(
             Colors.black.withOpacity(opacity), BlendMode.darken),

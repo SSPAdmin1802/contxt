@@ -49,10 +49,13 @@ class VideoRepository {
 
       AdoPostModel post = AdoPostModel(
           adoPostUrl: audioUrl,
-          adoPostId: 'aud_$postId',
+          adoPostId: postId,
           adoPostDesc: desc,
           postType: uploadtype,
-          likes: [],
+          best: [],
+          good: [],
+          angry: [],
+          reports: [],
           shares: [],
           uploadedTime: DateTime.now().toString(),
           comments: [],
@@ -78,6 +81,7 @@ final audioFilesProvider = StreamProvider<List<AdoPostModel>>((ref) {
       .map((snapshot) {
     return snapshot.docs
         .map((doc) => AdoPostModel.fromMap(doc.data()))
+        .where((post) => post.reports.length <= 20)
         .toList();
   });
 });

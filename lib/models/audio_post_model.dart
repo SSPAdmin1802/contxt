@@ -7,7 +7,10 @@ class AdoPostModel {
   final String uploadedTime;
   final String uplodrId;
   final String postType;
-  final List likes;
+  final List best;
+  final List reports;
+  final List good;
+  final List angry;
   final List shares;
   final List comments;
   final String adoData;
@@ -16,7 +19,10 @@ class AdoPostModel {
     required this.uplodrId,
     required this.adoPostUrl,
     required this.uploadedTime,
-    required this.likes,
+    required this.best,
+    required this.reports,
+    required this.good,
+    required this.angry,
     required this.shares,
     required this.adoPostId,
     required this.adoPostDesc,
@@ -30,20 +36,26 @@ class AdoPostModel {
       uplodrId: data['uplodrId'] ?? '',
       adoPostUrl: data['adoPostUrl'] ?? '',
       uploadedTime: data['uploadedTime'] ?? '',
-      likes: List.from(data['likes'] ?? []),
+      best: List.from(data['best']),
+      reports: List.from(data['reports']),
+      good: List.from(data['good']),
+      angry: List.from(data['angry']),
       shares: List.from(data['shares'] ?? []),
       comments: List.from(data['comments'] ?? []),
       adoPostId: data['adoPostId'] ?? '',
       adoPostDesc: List.from(data['adoPostDesc'] ?? []),
       postType: data['postType'] ?? '',
-        adoData: data['adoData'] ?? '',
+      adoData: data['adoData'] ?? '',
     );
   }
 
   factory AdoPostModel.fromDocument(DocumentSnapshot doc) {
     return AdoPostModel(
       uplodrId: doc['uplodrId'],
-      likes: List.from(doc['likes']),
+      best: List.from(doc['best'] ?? []),
+      reports: List.from(doc['reports'] ?? []),
+      good: List.from(doc['good'] ?? []),
+      angry: List.from(doc['angry'] ?? []),
       shares: List.from(doc['shares']),
       comments: List.from(doc['comments']),
       postType: doc['postType'],
@@ -57,7 +69,10 @@ class AdoPostModel {
   Map<String, dynamic> toMap() {
     return {
       'uplodrId': uplodrId,
-      'likes': likes,
+      'best': best,
+      'reports': reports,
+      'good': good,
+      'angry': angry,
       'shares': shares,
       'comments': comments,
       'postType': postType,
@@ -65,7 +80,7 @@ class AdoPostModel {
       'adoPostId': adoPostId,
       'adoPostDesc': adoPostDesc,
       'uploadedTime': uploadedTime,
-       'adoData': adoData,
+      'adoData': adoData,
     };
   }
 }

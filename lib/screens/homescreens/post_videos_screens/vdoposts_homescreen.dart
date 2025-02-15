@@ -13,21 +13,33 @@ class _VideoListScreenState extends ConsumerState<VideoListScreen> {
   PageController vdoPageController = PageController(initialPage: 0);
 
   @override
- Widget build(BuildContext context) {
-  final videoAsyncValue = ref.watch(videoPostsProvider);
+  Widget build(BuildContext context) {
+    final videoAsyncValue = ref.watch(videoPostsProvider);
 
-  return Scaffold(
-    body: videoAsyncValue.when(
-      data: (videos) {
-        return PageView(
-          scrollDirection: Axis.vertical,
-          controller: vdoPageController,
-          children: videos.map((video) => VideoCard(video: video)).toList(),
-        );
-      },
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) => Center(child: Text('Error: $error')),
-    ),
-  );
-}
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xff60696b),
+              Color.fromARGB(255, 81, 77, 77),
+            ],
+          ),
+        ),
+        child: videoAsyncValue.when(
+          data: (videos) {
+            return PageView(
+              scrollDirection: Axis.vertical,
+              controller: vdoPageController,
+              children: videos.map((video) => VideoCard(video: video)).toList(),
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stack) => Center(child: Text('Error: $error')),
+        ),
+      ),
+    );
+  }
 }

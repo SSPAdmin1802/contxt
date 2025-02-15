@@ -2,6 +2,7 @@ import 'package:contxt/controllers/posts/imagepost_provider.dart';
 import 'package:contxt/widgets/imagepostcard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:contxt/controllers/auth/auth_provider.dart';
 
 class HomeScreen extends ConsumerWidget {
   static const routeName = '/home-screen';
@@ -10,20 +11,38 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final postsAsyncValue = ref.watch(imagePostsProvider);
+    final user = ref.watch(authRepositoryProvider).currentUserData;
+    if (user == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
     return Scaffold(
-      
-      body: postsAsyncValue.when(
-        data: (posts) {
-          return SingleChildScrollView(
-            child: Column(
-              children: posts.map((post) {
-                return PostCard(post: post);
-              }).toList(),
-            ),
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Error: $error')),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xff60696b),
+              Color.fromARGB(255, 81, 77, 77),
+            ],
+          ),
+        ),
+        child: postsAsyncValue.when(
+          data: (posts) {
+            return SingleChildScrollView(
+              child: Column(
+                children: posts.map((post) {
+                  return PostCard(
+                    post: post,
+                    user: user,
+                  );
+                }).toList(),
+              ),
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stack) => Center(child: Text('Error: $error')),
+        ),
       ),
     );
   }

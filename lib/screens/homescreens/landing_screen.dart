@@ -1,17 +1,20 @@
+import 'package:contxt/commonutilities.dart';
+import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:contxt/screens/homescreens/post_audio_screens/audposts_homescreen.dart';
 import 'package:contxt/screens/homescreens/post_images_screens/imgposts_homescreen.dart';
 import 'package:contxt/screens/homescreens/post_videos_screens/vdoposts_homescreen.dart';
 import 'package:contxt/screens/upload/postupload.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class LandingScreen extends StatefulWidget {
+class LandingScreen extends ConsumerStatefulWidget {
   const LandingScreen({super.key});
 
   @override
-  State<LandingScreen> createState() => _LandingScreenState();
+  ConsumerState<LandingScreen> createState() => _LandingScreenState();
 }
 
-class _LandingScreenState extends State<LandingScreen> {
+class _LandingScreenState extends ConsumerState<LandingScreen> {
   late PageController _pageController;
   int _currentScreen = 1;
 
@@ -45,24 +48,86 @@ class _LandingScreenState extends State<LandingScreen> {
     }
   }
 
+  void showFeedbackDialog(BuildContext context) {
+    final TextEditingController feedbackController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Send Feedback'),
+          content: SizedBox(
+            height: MediaQuery.of(context).size.height *
+                0.2, // Half the screen height
+            width: MediaQuery.of(context).size.width,
+            child: Center(
+              // Center the content vertically and horizontally
+              child: TextField(
+                controller: feedbackController,
+                maxLines: 8, // Allow multiple lines of text
+                decoration: const InputDecoration(
+                  hintText: 'Enter your feedback here...',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close the dialog
+              },
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () async {
+                String ress = await ref
+                    .read(authRepositoryProvider)
+                    .sendFeedback(feedbackController.text);
+                if (!context.mounted) return;
+                if (ress != 'Success') {
+                  showSnackBar(
+                      context: context,
+                      content: 'Failed to send feedback, please try again');
+                }
+                Navigator.of(context).pop(); // Close the dialog
+              },
+              child: const Text('Send'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Home'),
-        leading: const Padding(
-            padding: EdgeInsets.all(5.0), child: Center(child: Text('Contxt'))
-            // Image.network('https://via.placeholder.com/50'), // Logo
-            ),
+        title: InkWell(
+          onTap: () {
+            showFeedbackDialog(context);
+          },
+          child: Image.asset(
+            'assets/images/contxtwrd_logo.png',
+            color: const Color.fromARGB(239, 234, 76, 9),
+            height: 60,
+            width: 100,
+          ),
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications),
+            icon: const Icon(
+              Icons.workspace_premium,
+              size: 40,
+              color: Color.fromARGB(239, 234, 76, 9),
+            ),
             onPressed: () {
               // Handle notification button press
             },
           ),
           IconButton(
-            icon: const Icon(Icons.add_a_photo),
+            icon: const Icon(Icons.photo_library_outlined,
+                size: 40, color: Color.fromARGB(239, 234, 76, 9)),
             onPressed: () {
               // Handle add image button press
               Navigator.pushNamed(

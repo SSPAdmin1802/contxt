@@ -4,13 +4,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import '../../../commonutilities.dart';
+import '../../../constant_items.dart';
 import '../../../controllers/auth/auth_provider.dart';
+import '../../../controllers/chatprovider.dart';
+import '../../../controllers/posts/imagepost_provider.dart';
 import '../../../models/user_model.dart';
+import '../comments_screen.dart';
 
 class VideoCard extends ConsumerStatefulWidget {
   final VdoPostModel video;
 
-  const VideoCard({super.key, required this.video});
+  const VideoCard({
+    super.key,
+    required this.video,
+  });
 
   @override
   ConsumerState<VideoCard> createState() => _VideoCardState();
@@ -23,6 +31,7 @@ class _VideoCardState extends ConsumerState<VideoCard> {
   bool _isPlaying = false;
   bool _isLoading = true;
   late Contxtuser? upldrData;
+  late Contxtuser? userData;
 
   @override
   void initState() {
@@ -34,6 +43,7 @@ class _VideoCardState extends ConsumerState<VideoCard> {
     upldrData = await ref
         .read(authRepositoryProvider)
         .getotherUserData(widget.video.uplodrId);
+    userData = ref.watch(authRepositoryProvider).currentUserData;
     _videoController =
         VideoPlayerController.networkUrl(Uri.parse(widget.video.vdoPostUrl))
           ..setLooping(true)
@@ -42,6 +52,45 @@ class _VideoCardState extends ConsumerState<VideoCard> {
               _isLoading = false;
             });
           });
+  }
+
+  void onReactionClick(
+      BuildContext context, String event, WidgetRef ref) async {
+    if (event == "Best" ||
+        event == "Good" ||
+        event == "Angry" ||
+        event == "Reports") {
+      final String rctnRes = await ref
+          .read(imageRepositoryProvider)
+          .likeRdislikePost(
+              widget.video, event, 'Post_Video', widget.video.vdoPostId);
+      if (!context.mounted) return;
+      if (event == 'Reports' && rctnRes == 'Success') {
+        !widget.video.reports.contains(userData!.userId)
+            ? showSnackBar(
+                context: context, content: 'You\'ve taken back the report.')
+            : showSnackBar(
+                context: context,
+                content:
+                    'Thankyou for reporting, our team will take necessory actions.');
+      } else if (rctnRes.contains('Failure')) {
+        showSnackBar(
+            context: context, content: 'Some eror occurred, try again later.');
+      }
+    } else if (event == 'Suggestion') {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => CommentsScreen(
+            userData: userData,
+            postId: widget.video.vdoPostId,
+          ),
+        ),
+      );
+    } else if (event == 'Message') {
+      ref
+          .read(chatRepositoryProvider)
+          .fetchchatdetails(context, ref, widget.video.uplodrId);
+    }
   }
 
   @override
@@ -53,7 +102,7 @@ class _VideoCardState extends ConsumerState<VideoCard> {
   @override
   Widget build(BuildContext context) {
     return _isLoading
-        ? const Center(child: CircularProgressIndicator())
+        ? const Center(child: CircularProgressIndicator(color: Colors.white,),)
         : Stack(
             children: [
               ColorFiltered(
@@ -101,7 +150,7 @@ class _VideoCardState extends ConsumerState<VideoCard> {
   }
 
   Widget _capDetails(List vdoDesc) {
-    return upldrData == null
+    return (upldrData == null || userData == null)
         ? const Center(child: Text('Detials fetch failed'))
         : Center(
             child: SizedBox(
@@ -111,39 +160,69 @@ class _VideoCardState extends ConsumerState<VideoCard> {
                 child: Column(
                   children: [
                     Card(
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          radius: 40,
-                          backgroundImage: NetworkImage(
-                            upldrData!.profilePic,
-                          ), // Replace with actual image URL
-                        ),
-                        title: Text(upldrData!.usrName),
-                        subtitle: Text(timeago
-                            .format(DateTime.parse(widget.video.uploadedTime))),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.share),
-                              onPressed: () {
-                                // Implement share functionality
-                              },
+                      child: Column(
+                        children: [
+                          ListTile(
+                            leading: CircleAvatar(
+                              radius: 40,
+                              backgroundImage: NetworkImage(
+                                upldrData!.profilePic,
+                              ), // Replace with actual image URL
                             ),
-                            IconButton(
-                              icon: const Icon(Icons.thumb_up),
-                              onPressed: () {
-                                // Implement like functionality
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.question_answer),
-                              onPressed: () {
-                                // Implement ask functionality
-                              },
-                            ),
-                          ],
-                        ),
+                            title: Text(upldrData!.usrName),
+                            subtitle: Text(timeago.format(
+                                DateTime.parse(widget.video.uploadedTime))),
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: reactions.entries.map((entry) {
+                              if (widget.video.uplodrId == userData!.userId &&
+                                  entry.key == 'Message') {
+                                return const SizedBox();
+                              } else {
+                                return GestureDetector(
+                                  onTap: () {
+                                    onReactionClick(context, entry.key, ref);
+                                  },
+                                  child: Column(
+                                    children: [
+                                      Image.asset(
+                                        entry.value,
+                                        width: 45,
+                                        height: 45,
+                                      ),
+                                      const SizedBox(
+                                        height: 10,
+                                      ),
+                                      if ((widget.video.best
+                                                  .contains(userData!.userId) &&
+                                              entry.key == 'Best') ||
+                                          (widget.video.good
+                                                  .contains(userData!.userId) &&
+                                              entry.key == 'Good') ||
+                                          (widget.video.angry
+                                                  .contains(userData!.userId) &&
+                                              entry.key == 'Angry') ||
+                                          (widget.video.reports
+                                                  .contains(userData!.userId) &&
+                                              entry.key == 'Reports'))
+                                        Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.red,
+                                            borderRadius: BorderRadius.circular(
+                                                10.0), // Your border radius
+                                            // ... other decoration properties
+                                          ),
+                                          width: 30,
+                                          height: 8,
+                                        )
+                                    ],
+                                  ),
+                                );
+                              }
+                            }).toList(),
+                          ),
+                        ],
                       ),
                     ),
                     Column(

@@ -49,7 +49,10 @@ class VideoRepository {
         vdoPostId: postId,
         vdoPostDesc: desc,
         postType: uploadtype,
-        likes: [],
+        best: [],
+        good: [],
+        angry: [],
+        reports: [],
         shares: [],
         uploadedTime: DateTime.now().toString(),
         comments: [],
@@ -75,6 +78,7 @@ final videoPostsProvider = StreamProvider<List<VdoPostModel>>((ref) {
       .map((snapshot) {
     return snapshot.docs
         .map((doc) => VdoPostModel.fromMap(doc.data()))
+        .where((post) => post.reports.length <= 20)
         .toList();
   });
 });
