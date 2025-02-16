@@ -178,9 +178,9 @@ class _AudioCardState extends ConsumerState<AudioCard>
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (context) => CommentsScreen(
-              userData: widget.user,
-              postId: widget.audioFile.adoPostId,
-            ),
+                userData: widget.user,
+                postId: widget.audioFile.adoPostId,
+                collection: 'Post_Audio'),
           ),
         );
       } else if (event == 'Message') {

@@ -73,72 +73,85 @@ class _CreateResouceChatScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create resourcing Chat'),
+        title: const Text('Create Group Chat'),
       ),
-      body: Form(
-        key: _formKey,
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Group Image
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    height: 150,
-                    width: 150,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[200],
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: _selectedImage != null
-                        ? Image.file(
-                            File(_selectedImage!.path),
-                            fit: BoxFit.cover,
-                          )
-                        : const Icon(Icons.image, size: 50),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    child: ElevatedButton(
-                      onPressed: _selectImage,
-                      child: const Text('Select Image'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16.0),
-              TextFormField(
-                controller: _groupNameController,
-                decoration: const InputDecoration(
-                  labelText: 'Name',
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter chat name';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16.0),
-              TextFormField(
-                controller: _groupDescriptionController,
-                maxLines: 4, // Allow multiple lines
-                decoration: const InputDecoration(
-                  labelText: 'Resourcing Description (Optional)',
-                  border: OutlineInputBorder(), // Add border
-                ),
-              ),
-              const SizedBox(height: 32.0),
-              _isLoading
-                  ? const CircularProgressIndicator()
-                  : ElevatedButton(
-                      onPressed: _createGroupChat,
-                      child: const Text('Create Chat'),
-                    )
+      body: Container(
+         decoration:const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+               Color.fromARGB(255, 184, 197, 200),
+              Color(0xffFFFFFF),
             ],
+          ),
+        ),
+        child: Form(
+          key: _formKey,
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Group Image
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      height: 150,
+                      width: 150,
+                      decoration: BoxDecoration(
+                        color: const Color.fromARGB(210, 255, 255, 255),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: _selectedImage != null
+                          ? Image.file(
+                              File(_selectedImage!.path),
+                              fit: BoxFit.cover,
+                            )
+                          : const Icon(Icons.image, size: 50),
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      child: ElevatedButton(
+                        onPressed: _selectImage,
+                        child: const Text('Select Image'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16.0),
+                TextFormField(
+                  controller: _groupNameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Name',
+                    // labelStyle: TextStyle(color: Colors.white)
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter chat name';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16.0),
+                TextFormField(
+                  controller: _groupDescriptionController,
+                  maxLines: 4, // Allow multiple lines
+                  decoration: const InputDecoration(
+                    labelText: 'Resourcing Description (Optional)',
+                    border: OutlineInputBorder(), // Add border
+                  ),
+                ),
+                const SizedBox(height: 32.0),
+                _isLoading
+                    ? const CircularProgressIndicator()
+                    : ElevatedButton(
+                        onPressed: _createGroupChat,
+                        child: const Text('Create Chat'),
+                      )
+              ],
+            ),
           ),
         ),
       ),

@@ -23,7 +23,7 @@ class HomeScreen extends ConsumerWidget {
             end: Alignment.bottomCenter,
             colors: [
               Color(0xff60696b),
-              Color.fromARGB(255, 81, 77, 77),
+              Color(0xffFFFFFF),
             ],
           ),
         ),

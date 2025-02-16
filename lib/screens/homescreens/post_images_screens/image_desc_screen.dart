@@ -139,29 +139,6 @@ class _FullScreenImageState extends ConsumerState<FullScreenImage>
                         title: Text(upldrData!.usrName),
                         subtitle: Text(timeago
                             .format(DateTime.parse(widget.post.uplodedTime))),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.share),
-                              onPressed: () {
-                                // Implement share functionality
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.thumb_up),
-                              onPressed: () {
-                                // Implement like functionality
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.question_answer),
-                              onPressed: () {
-                                // Implement ask functionality
-                              },
-                            ),
-                          ],
-                        ),
                       ),
                     ),
                     Column(

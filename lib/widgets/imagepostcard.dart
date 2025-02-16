@@ -45,6 +45,7 @@ class PostCard extends ConsumerWidget {
           builder: (context) => CommentsScreen(
             userData: user,
             postId: post.imgPostId,
+            collection: 'Post_Picture',
           ),
         ),
       );

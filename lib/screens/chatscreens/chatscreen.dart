@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:http/http.dart' as http;
+import 'package:timeago/timeago.dart' as timeago;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:contxt/commonutilities.dart';
 import 'package:contxt/controllers/chatprovider.dart';
@@ -169,229 +170,251 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       appBar: AppBar(
         title: Text(widget.rcvrUsrName),
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: _firestore
-                  .collection('Chat_Messages')
-                  .doc(widget.chatId)
-                  .collection('messages')
-                  .orderBy('chatSentOn', descending: true)
-                  .snapshots(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                if (snapshot.hasError) {
-                  return Center(child: Text('Error: ${snapshot.error}'));
-                }
-
-                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                  return const Center(child: Text('No messages yet.'));
-                }
-
-                final messages = snapshot.data!.docs;
-
-                // Scroll to the bottom when the data changes
-                if (snapshot.data!.docs.isNotEmpty &&
-                    _scrollController.hasClients &&
-                    _scrollController.position.maxScrollExtent > 0) {
-                  _scrollController.animateTo(
-                    _scrollController.position.minScrollExtent,
-                    duration: const Duration(milliseconds: 500),
-                    curve: Curves.easeInOut,
-                  );
-                }
-
-                return ListView.builder(
-                  itemCount: messages.length,
-                  controller: _scrollController,
-                  reverse: true, // Display messages in reverse order
-                  itemBuilder: (context, index) {
-                    final message =
-                        messages[index].data() as Map<String, dynamic>;
-                    final isMe =
-                        message['chatSentBy'] == _auth.currentUser!.uid;
-
-                    return Align(
-                      alignment:
-                          isMe ? Alignment.centerRight : Alignment.centerLeft,
-                      child: Column(
-                        children: [
-                          Container(
-                            margin: const EdgeInsets.symmetric(
-                                vertical: 4, horizontal: 8),
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 10.0, horizontal: 20.0),
-                            decoration: BoxDecoration(
-                              color: isMe ? Colors.blue : Colors.grey[300],
-                              borderRadius: isMe
-                                  ? const BorderRadius.only(
-                                      topLeft: Radius.circular(30.0),
-                                      bottomLeft: Radius.circular(30.0),
-                                      bottomRight: Radius.circular(30.0))
-                                  : const BorderRadius.only(
-                                      topRight: Radius.circular(30.0),
-                                      bottomLeft: Radius.circular(30.0),
-                                      bottomRight: Radius.circular(30.0),
-                                    ),
-                            ),
-                            child: Column(
-                              children: [
-                                if (message['chatMsgUrl'] != '')
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 5.0),
-                                    child: message['chatMsgUrl']!
-                                            .contains('Image')
-                                        ? CachedNetworkImage(
-                                            imageUrl: message['chatMsgUrl']!,
-                                            placeholder: (context, url) =>
-                                                const CircularProgressIndicator(),
-                                            errorWidget:
-                                                (context, url, error) =>
-                                                    const Icon(Icons.error),
-                                          )
-                                        : message['chatMsgUrl']!
-                                                .contains('Video')
-                                            ? VideoPlayerWidget(
-                                                videoUrl: message['chatMsgUrl'],
-                                              )
-                                            : message['chatMsgUrl']!
-                                                    .contains('Audio')
-                                                ? AudioPlayerWidget(
-                                                    audioUrl:
-                                                        message['chatMsgUrl'],
-                                                  )
-                                                : TextButton(
-                                                    onPressed: () async {
-                                                      await downloadFile(
-                                                          message[
-                                                              'chatMsgUrl']);
-                                                    },
-                                                    child: const Text(
-                                                        'Download File'),
-                                                  ),
-                                  ),
-                                Text(
-                                  message['chatMsg'],
-                                  style: TextStyle(
-                                    color: isMe ? Colors.white : Colors.black,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(
-                            height: 2,
-                          ),
-                          // Text(message['chatSentOn'].toString())
-                        ],
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.fromARGB(255, 184, 197, 200),
+              Color(0xffFFFFFF),
+            ],
           ),
-          if (_selectedFile != null)
-            SizedBox(
-              child: lookupMimeType(_selectedFile!.path) == ('image/png') ||
-                      lookupMimeType(_selectedFile!.path) == ('image/jpeg') ||
-                      lookupMimeType(_selectedFile!.path) == ('image/gif')
-                  ? Container(
-                      height: 200,
-                      padding: const EdgeInsets.all(10),
-                      child: Image.file(_selectedFile!))
-                  : lookupMimeType(_selectedFile!.path) == ('video/mp4')
-                      ? Container(
-                          height: 200,
-                          padding: const EdgeInsets.all(10),
-                          child: VideoPlayerWidget(videoFile: _selectedFile!))
-                      : lookupMimeType(_selectedFile!.path) == ('audio/mpeg')
-                          ? AudioPlayerWidget(audiofile: _selectedFile!)
-                          : Text(
-                              '${_selectedFile!.path.split('/').last} selected',
-                              style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Color.fromARGB(255, 156, 32, 32)),
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child: StreamBuilder<QuerySnapshot>(
+                stream: _firestore
+                    .collection('Chat_Messages')
+                    .doc(widget.chatId)
+                    .collection('messages')
+                    .orderBy('chatSentOn', descending: true)
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  if (snapshot.hasError) {
+                    return Center(child: Text('Error: ${snapshot.error}'));
+                  }
+
+                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                    return const Center(child: Text('No messages yet.'));
+                  }
+
+                  final messages = snapshot.data!.docs;
+
+                  // Scroll to the bottom when the data changes
+                  if (snapshot.data!.docs.isNotEmpty &&
+                      _scrollController.hasClients &&
+                      _scrollController.position.maxScrollExtent > 0) {
+                    _scrollController.animateTo(
+                      _scrollController.position.minScrollExtent,
+                      duration: const Duration(milliseconds: 500),
+                      curve: Curves.easeInOut,
+                    );
+                  }
+
+                  return ListView.builder(
+                    itemCount: messages.length,
+                    controller: _scrollController,
+                    reverse: true, // Display messages in reverse order
+                    itemBuilder: (context, index) {
+                      final message =
+                          messages[index].data() as Map<String, dynamic>;
+                      final isMe =
+                          message['chatSentBy'] == _auth.currentUser!.uid;
+
+                      return Align(
+                        alignment:
+                            isMe ? Alignment.centerRight : Alignment.centerLeft,
+                        child: Column(
+                          mainAxisAlignment: isMe
+                              ? MainAxisAlignment.end
+                              : MainAxisAlignment.start,
+                          children: [
+                            Text(timeago.format(
+                                (message['chatSentOn'] as Timestamp).toDate())),
+                            Container(
+                              margin: const EdgeInsets.symmetric(
+                                  vertical: 4, horizontal: 8),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 10.0, horizontal: 20.0),
+                              decoration: BoxDecoration(
+                                color: isMe ? Colors.blue : Colors.grey[300],
+                                borderRadius: isMe
+                                    ? const BorderRadius.only(
+                                        topLeft: Radius.circular(30.0),
+                                        bottomLeft: Radius.circular(30.0),
+                                        bottomRight: Radius.circular(30.0))
+                                    : const BorderRadius.only(
+                                        topRight: Radius.circular(30.0),
+                                        bottomLeft: Radius.circular(30.0),
+                                        bottomRight: Radius.circular(30.0),
+                                      ),
+                              ),
+                              child: Column(
+                                children: [
+                                  const SizedBox(
+                                    height: 3,
+                                  ),
+                                  if (message['chatMsgUrl'] != '')
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 5.0),
+                                      child: message['chatMsgUrl']!
+                                              .contains('Image')
+                                          ? CachedNetworkImage(
+                                              imageUrl: message['chatMsgUrl']!,
+                                              placeholder: (context, url) =>
+                                                  const CircularProgressIndicator(),
+                                              errorWidget:
+                                                  (context, url, error) =>
+                                                      const Icon(Icons.error),
+                                            )
+                                          : message['chatMsgUrl']!
+                                                  .contains('Video')
+                                              ? VideoPlayerWidget(
+                                                  videoUrl:
+                                                      message['chatMsgUrl'],
+                                                )
+                                              : message['chatMsgUrl']!
+                                                      .contains('Audio')
+                                                  ? AudioPlayerWidget(
+                                                      audioUrl:
+                                                          message['chatMsgUrl'],
+                                                    )
+                                                  : TextButton(
+                                                      onPressed: () async {
+                                                        await downloadFile(
+                                                            message[
+                                                                'chatMsgUrl']);
+                                                      },
+                                                      child: const Text(
+                                                          'Download File'),
+                                                    ),
+                                    ),
+                                  Text(
+                                    message['chatMsg'],
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      color: isMe ? Colors.white : Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-            ),
-          // ... (Message input area) ...
-          if (_showKeyboardOptions) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.emoji_emotions),
-                  onPressed: () {
-                    // Open emoji keyboard
-                  },
-                ),
-                IconButton(
-                  icon: const Icon(Icons.attach_file),
-                  onPressed: _pickFile,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.image),
-                  onPressed: _pickImage,
-                ),
-                AudioRecorderWidget(
-                  onRecordingComplete: (File? recordedFile) {
-                    if (recordedFile != null) {
-                      // Handle the recorded file (e.g., upload, play, or display)
-                      _selectedFile = recordedFile;
-                    } else {
-                      // Handle the case where recording failed
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Recording failed')),
+                            const SizedBox(
+                              height: 2,
+                            ),
+                            // Text(message['chatSentOn'].toString())
+                          ],
+                        ),
                       );
-                    }
-                  },
-                ),
-                IconButton(
-                  icon: const Icon(Icons.gif),
-                  onPressed: () {
-                    // Open GIF keyboard
-                  },
-                ),
-              ],
+                    },
+                  );
+                },
+              ),
             ),
-          ],
-          // Add your input field and send button here
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _messageController,
-                    maxLines: 4,
-                    minLines: 1,
-                    decoration: InputDecoration(
-                      hintText: 'Type a message...',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(30),
-                        borderSide: const BorderSide(color: Colors.grey),
+            if (_selectedFile != null)
+              SizedBox(
+                child: lookupMimeType(_selectedFile!.path) == ('image/png') ||
+                        lookupMimeType(_selectedFile!.path) == ('image/jpeg') ||
+                        lookupMimeType(_selectedFile!.path) == ('image/gif')
+                    ? Container(
+                        height: 200,
+                        padding: const EdgeInsets.all(10),
+                        child: Image.file(_selectedFile!))
+                    : lookupMimeType(_selectedFile!.path) == ('video/mp4')
+                        ? Container(
+                            height: 200,
+                            padding: const EdgeInsets.all(10),
+                            child: VideoPlayerWidget(videoFile: _selectedFile!))
+                        : lookupMimeType(_selectedFile!.path) == ('audio/mpeg')
+                            ? AudioPlayerWidget(audiofile: _selectedFile!)
+                            : Text(
+                                '${_selectedFile!.path.split('/').last} selected',
+                                style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Color.fromARGB(255, 156, 32, 32)),
+                              ),
+              ),
+            // ... (Message input area) ...
+            if (_showKeyboardOptions) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.emoji_emotions),
+                    onPressed: () {
+                      // Open emoji keyboard
+                    },
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.attach_file),
+                    onPressed: _pickFile,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.image),
+                    onPressed: _pickImage,
+                  ),
+                  AudioRecorderWidget(
+                    onRecordingComplete: (File? recordedFile) {
+                      if (recordedFile != null) {
+                        // Handle the recorded file (e.g., upload, play, or display)
+                        _selectedFile = recordedFile;
+                      } else {
+                        // Handle the case where recording failed
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Recording failed')),
+                        );
+                      }
+                    },
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.gif),
+                    onPressed: () {
+                      // Open GIF keyboard
+                    },
+                  ),
+                ],
+              ),
+            ],
+            // Add your input field and send button here
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _messageController,
+                      maxLines: 4,
+                      minLines: 1,
+                      decoration: InputDecoration(
+                        hintText: 'Type a message...',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(30),
+                          borderSide: const BorderSide(color: Colors.grey),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.send),
-                  onPressed: _sendMessage,
-                ),
-                IconButton(
-                  icon: _showKeyboardOptions
-                      ? const Icon(Icons.keyboard_arrow_down)
-                      : const Icon(Icons.keyboard_arrow_up),
-                  onPressed: _toggleKeyboardOptions,
-                ),
-              ],
+                  IconButton(
+                    icon: const Icon(Icons.send),
+                    onPressed: _sendMessage,
+                  ),
+                  IconButton(
+                    icon: _showKeyboardOptions
+                        ? const Icon(Icons.keyboard_arrow_down)
+                        : const Icon(Icons.keyboard_arrow_up),
+                    onPressed: _toggleKeyboardOptions,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

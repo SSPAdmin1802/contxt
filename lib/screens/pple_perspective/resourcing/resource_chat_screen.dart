@@ -81,7 +81,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _pickFile() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles();
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'mp3', 'mp4', 'png', 'pdf', 'jpeg']);
     if (result != null) {
       setState(() {
         _selectedFile = File(result.files.single.path!);
@@ -111,199 +113,219 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       appBar: AppBar(
         title: Text(widget.groupName),
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Stack(
-              children: [
-                // Chat Message Area (scrollable)
-                SingleChildScrollView(
-                  child: StreamBuilder<QuerySnapshot>(
-                    stream: _firestore
-                        .collection('Resourcing_chats')
-                        .doc(widget.groupId)
-                        .collection('messages')
-                        .orderBy('timestamp', descending: true)
-                        .snapshots(),
-                    builder: (context, snapshot) {
-                      if (!snapshot.hasData) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      final messages = snapshot.data!.docs;
-                      List<MessageBubble> messageBubbles = [];
-                      for (var message in messages) {
-                        final messageText = message['messageText'];
-                        final messageSender = message['sender'];
-                        final messageFileUrl = message['fileUrl'];
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xff60696b),
+              Color(0xffFFFFFF),
+            ],
+          ),
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                children: [
+                  // Chat Message Area (scrollable)
+                  SingleChildScrollView(
+                    child: StreamBuilder<QuerySnapshot>(
+                      stream: _firestore
+                          .collection('Resourcing_chats')
+                          .doc(widget.groupId)
+                          .collection('messages')
+                          .orderBy('timestamp', descending: true)
+                          .snapshots(),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) {
+                          return const Center(
+                              child: CircularProgressIndicator());
+                        }
+                        final messages = snapshot.data!.docs;
+                        List<MessageBubble> messageBubbles = [];
+                        for (var message in messages) {
+                          final messageText = message['messageText'];
+                          final messageSender = message['sender'];
+                          final messageFileUrl = message['fileUrl'];
 
-                        final messageBubble = MessageBubble(
-                          sender: messageSender,
-                          text: messageText,
-                          fileUrl: messageFileUrl,
-                          isMe: widget.userData.usrName ==
-                              messageSender,
-                        );
-                        messageBubbles.add(messageBubble);
-                      }
-                      return Column(
-                        children: [
-                          const SizedBox(
-                            height: 50,
-                          ),
-                          ListBody(
-                            children: messageBubbles,
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 300),
-                  top: 0,
-                  right: 0,
-                  left: 0,
-                  child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _showDescription = !_showDescription;
-                      });
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(16.0),
-                      decoration: const BoxDecoration(
-                        color: Color.fromARGB(255, 230, 211, 211),
-                        borderRadius: BorderRadius.only(
-                            bottomLeft: Radius.circular(20),
-                            bottomRight: Radius.circular(20)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Description',
-                            style: TextStyle(
-                              color: Colors.grey[800],
-                              fontSize: 16.0,
-                              fontWeight: FontWeight.bold,
+                          final messageBubble = MessageBubble(
+                            sender: messageSender,
+                            text: messageText,
+                            fileUrl: messageFileUrl,
+                            isMe: widget.userData.usrName == messageSender,
+                          );
+                          messageBubbles.add(messageBubble);
+                        }
+                        return Column(
+                          children: [
+                            const SizedBox(
+                              height: 50,
                             ),
+                            ListBody(
+                              children: messageBubbles,
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+
+                  AnimatedPositioned(
+                    duration: const Duration(milliseconds: 300),
+                    top: 0,
+                    right: 0,
+                    left: 0,
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _showDescription = !_showDescription;
+                        });
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(16.0),
+                        decoration: const BoxDecoration(
+                          // color: Color.fromARGB(255, 237, 233, 233),
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Color.fromARGB(255, 255, 255, 255),
+                              Color.fromARGB(186, 225, 157, 157),
+                            ],
                           ),
-                          if (_showDescription)
-                            SingleChildScrollView(
-                              child: Padding(
-                                padding: const EdgeInsets.only(top: 8.0),
-                                child: Text(
-                                  widget.groupDescription,
-                                  style: TextStyle(
-                                    color: Colors.grey[800],
-                                    fontSize: 14.0,
+                          borderRadius: BorderRadius.only(
+                              bottomLeft: Radius.circular(20),
+                              bottomRight: Radius.circular(20)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Description',
+                              style: TextStyle(
+                                color: Colors.grey[800],
+                                fontSize: 16.0,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            if (_showDescription)
+                              SingleChildScrollView(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(top: 8.0),
+                                  child: Text(
+                                    widget.groupDescription,
+                                    style: TextStyle(
+                                      color: Colors.grey[800],
+                                      fontSize: 14.0,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          if (_selectedFile != null)
-            SizedBox(
-              child: lookupMimeType(_selectedFile!.path) == ('image/png') ||
-                      lookupMimeType(_selectedFile!.path) == ('image/jpeg') ||
-                      lookupMimeType(_selectedFile!.path) == ('image/gif')
-                  ? Container(
-                      height: 200,
-                      padding: const EdgeInsets.all(10),
-                      child: Image.file(_selectedFile!))
-                  : lookupMimeType(_selectedFile!.path) == ('video/mp4')
-                      ? Container(
-                          height: 200,
-                          padding: const EdgeInsets.all(10),
-                          child: VideoPlayerWidget(videoFile: _selectedFile!))
-                      : lookupMimeType(_selectedFile!.path) == ('audio/mpeg')
-                          ? AudioPlayerWidget(audiofile: _selectedFile!)
-                          : Text(
-                              '${_selectedFile!.path.split('/').last} selected',
-                              style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Color.fromARGB(255, 156, 32, 32)),
-                            ),
-            ),
-          // ... (Message input area) ...
-          if (_showKeyboardOptions) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.emoji_emotions),
-                  onPressed: () {
-                    // Open emoji keyboard
-                  },
-                ),
-                IconButton(
-                  icon: const Icon(Icons.attach_file),
-                  onPressed: _pickFile,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.image),
-                  onPressed: _pickImage,
-                ),
-                AudioRecorderWidget(
-                  onRecordingComplete: (File? recordedFile) {
-                    if (recordedFile != null) {
-                      // Handle the recorded file (e.g., upload, play, or display)
-                      _selectedFile = recordedFile;
-                    } else {
-                      // Handle the case where recording failed
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Recording failed')),
-                      );
-                    }
-                  },
-                ),
-                IconButton(
-                  icon: const Icon(Icons.gif),
-                  onPressed: () {
-                    // Open GIF keyboard
-                  },
-                ),
-              ],
-            ),
-          ],
+            if (_selectedFile != null)
+              SizedBox(
+                child: lookupMimeType(_selectedFile!.path) == ('image/png') ||
+                        lookupMimeType(_selectedFile!.path) == ('image/jpeg') ||
+                        lookupMimeType(_selectedFile!.path) == ('image/gif')
+                    ? Container(
+                        height: 200,
+                        padding: const EdgeInsets.all(10),
+                        child: Image.file(_selectedFile!))
+                    : lookupMimeType(_selectedFile!.path) == ('video/mp4')
+                        ? Container(
+                            height: 200,
+                            padding: const EdgeInsets.all(10),
+                            child: VideoPlayerWidget(videoFile: _selectedFile!))
+                        : lookupMimeType(_selectedFile!.path) == ('audio/mpeg')
+                            ? AudioPlayerWidget(audiofile: _selectedFile!)
+                            : Text(
+                                '${_selectedFile!.path.split('/').last} selected',
+                                style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Color.fromARGB(255, 156, 32, 32)),
+                              ),
+              ),
+            // ... (Message input area) ...
+            if (_showKeyboardOptions) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.emoji_emotions),
+                    onPressed: () {
+                      // Open emoji keyboard
+                    },
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.attach_file),
+                    onPressed: _pickFile,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.image),
+                    onPressed: _pickImage,
+                  ),
+                  AudioRecorderWidget(
+                    onRecordingComplete: (File? recordedFile) {
+                      if (recordedFile != null) {
+                        // Handle the recorded file (e.g., upload, play, or display)
+                        _selectedFile = recordedFile;
+                      } else {
+                        // Handle the case where recording failed
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Recording failed')),
+                        );
+                      }
+                    },
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.gif),
+                    onPressed: () {
+                      // Open GIF keyboard
+                    },
+                  ),
+                ],
+              ),
+            ],
 
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _messageController,
-                    minLines: 1,
-                    maxLines: 4, // Allow multiple lines
-                    decoration: const InputDecoration(
-                      labelText: 'Enter message',
-                      border: OutlineInputBorder(), // Add border
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _messageController,
+                      minLines: 1,
+                      maxLines: 4, // Allow multiple lines
+                      decoration: const InputDecoration(
+                        labelText: 'Enter message',
+                        border: OutlineInputBorder(), // Add border
+                      ),
                     ),
                   ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.send),
-                  onPressed: _sendMessage,
-                ),
-                IconButton(
-                  icon: _showKeyboardOptions
-                      ? const Icon(Icons.keyboard_arrow_down)
-                      : const Icon(Icons.keyboard_arrow_up),
-                  onPressed: _toggleKeyboardOptions,
-                ),
-              ],
+                  IconButton(
+                    icon: const Icon(Icons.send),
+                    onPressed: _sendMessage,
+                  ),
+                  IconButton(
+                    icon: _showKeyboardOptions
+                        ? const Icon(Icons.keyboard_arrow_down)
+                        : const Icon(Icons.keyboard_arrow_up),
+                    onPressed: _toggleKeyboardOptions,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

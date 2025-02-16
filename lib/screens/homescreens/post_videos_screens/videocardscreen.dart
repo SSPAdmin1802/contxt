@@ -83,6 +83,7 @@ class _VideoCardState extends ConsumerState<VideoCard> {
           builder: (context) => CommentsScreen(
             userData: userData,
             postId: widget.video.vdoPostId,
+            collection: 'Post_Video',
           ),
         ),
       );
@@ -102,7 +103,11 @@ class _VideoCardState extends ConsumerState<VideoCard> {
   @override
   Widget build(BuildContext context) {
     return _isLoading
-        ? const Center(child: CircularProgressIndicator(color: Colors.white,),)
+        ? const Center(
+            child: CircularProgressIndicator(
+              color: Colors.white,
+            ),
+          )
         : Stack(
             children: [
               ColorFiltered(

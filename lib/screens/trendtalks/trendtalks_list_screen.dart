@@ -1,8 +1,8 @@
-import 'package:contxt/controllers/samvad/samvad_controller.dart';
+// import 'package:contxt/controllers/samvad/samvad_controller.dart';
 import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:contxt/models/trendtalk_model.dart';
 import 'package:contxt/screens/trendtalks/trendtalks_chat_screen.dart';
-import 'package:flutter/foundation.dart';
+// import 'package:flutter/foundation.dart';
 // import 'package:contxt/screens/trendtalks/trendtalks_create_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -16,33 +16,33 @@ class TTListScreen extends ConsumerWidget {
     final curuser = ref.watch(authRepositoryProvider).currentUser;
     if (curuser == null) return const CircularProgressIndicator();
 
-    void connectUser(String userId) async {
-      String token = await fetchUserToken(userId);
+    // void connectUser(String userId) async {
+    //   String token = await fetchUserToken(userId);
 
-      // await client.connectUser (
-      //   User(id: userId), // Replace with your user ID
-      //   token, // Use the generated user token
-      // );
-      if (kDebugMode) {
-        print('tookeen:$token');
-      }
-    }
+    //   // await client.connectUser (
+    //   //   User(id: userId), // Replace with your user ID
+    //   //   token, // Use the generated user token
+    //   // );
+    //   if (kDebugMode) {
+    //     print('tookeen:$token');
+    //   }
+    // }
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('TrendTalks'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: () {
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(builder: (context) => const CreateTTScreen()),
-              // );
-              connectUser(curuser.uid);
-            },
-          ),
-        ],
+        // actions: [
+        //   // IconButton(
+        //   //   icon: const Icon(Icons.add),
+        //   //   onPressed: () {
+        //   //     Navigator.push(
+        //   //       context,
+        //   //       MaterialPageRoute(builder: (context) => const CreateTTScreen()),
+        //   //     );
+        //   //     connectUser(curuser.uid);
+        //   //   },
+        //   // ),
+        // ],
       ),
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance.collection('TrendTalks').snapshots(),
@@ -51,8 +51,9 @@ class TTListScreen extends ConsumerWidget {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return const Center(child: Text('No groups available.'));
+          if (snapshot.hasError) {
+            return const Center(
+                child: Text('Some error occurred, please try later.'));
           }
 
           final talks = snapshot.data!.docs;
@@ -70,10 +71,7 @@ class TTListScreen extends ConsumerWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => ChatScreen(
-                          ttdet: talk,
-                          currentUserId: curuser.uid,
-                        ),
+                        builder: (context) => const TTChatScreen(),
                       ),
                     );
                   },

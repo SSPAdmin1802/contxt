@@ -24,6 +24,11 @@ class _CreatePollScreenState extends ConsumerState<CreatePollScreen> {
   }
 
   void _createPoll() async {
+    if (_titleController.text.isEmpty || _descriptionController.text.isEmpty) {
+      showSnackBar(
+          context: context, content: "Title and Description is necessory");
+      return;
+    }
     final String res = await ref
         .read(pplprespectiveRepositoryProvider)
         .createPoll(_pollItems, _titleController.text,
@@ -126,93 +131,105 @@ class _CreatePollScreenState extends ConsumerState<CreatePollScreen> {
       appBar: AppBar(
         title: const Text('Create Poll'),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            TextField(
-              controller: _titleController,
-              decoration: const InputDecoration(labelText: 'Title'),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _descriptionController,
-              decoration: const InputDecoration(labelText: 'Description'),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                const Text('End Date: '),
-                TextButton(
-                  onPressed: () async {
-                    final selectedDate = await showDatePicker(
-                      context: context,
-                      initialDate: DateTime.now(),
-                      firstDate: DateTime.now(),
-                      lastDate: DateTime(2100),
-                    );
-                    if (selectedDate != null) {
-                      setState(() {
-                        _endDate = selectedDate;
-                      });
-                    }
-                  },
-                  child: Text(
-                    _endDate == null
-                        ? 'Select End Date'
-                        : DateFormat('yyyy-MM-dd').format(_endDate!),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton(
-                  onPressed: _showAddPollItemDialog,
-                  child: const Text('Add Option'),
-                ),
-                ElevatedButton(
-                  onPressed: _createPoll,
-                  child: const Text('Create Poll'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-                child: ListView.builder(
-              itemCount: _pollItems.length,
-              itemBuilder: (context, index) {
-                return Dismissible(
-                  key: Key(_pollItems[index].hashCode.toString()),
-                  onDismissed: (direction) {
-                    setState(() {
-                      _pollItems.removeAt(index);
-                    });
-                  },
-                  child: Card(
-                    child: ListTile(
-                      title: Text(_pollItems[index].description),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: _pollItems[index]
-                            .options
-                            .map((option) => Text('- $option'))
-                            .toList(),
-                      ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.fromARGB(255, 184, 197, 200),
+              Color(0xffFFFFFF),
+            ],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              TextField(
+                controller: _titleController,
+                decoration: const InputDecoration(labelText: 'Title'),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _descriptionController,
+                decoration: const InputDecoration(labelText: 'Description'),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  const Text('End Date: '),
+                  TextButton(
+                    onPressed: () async {
+                      final selectedDate = await showDatePicker(
+                        context: context,
+                        initialDate: DateTime.now(),
+                        firstDate: DateTime.now(),
+                        lastDate: DateTime(2100),
+                      );
+                      if (selectedDate != null) {
+                        setState(() {
+                          _endDate = selectedDate;
+                        });
+                      }
+                    },
+                    child: Text(
+                      _endDate == null
+                          ? 'Select End Date'
+                          : DateFormat('yyyy-MM-dd').format(_endDate!),
                     ),
                   ),
-                );
-              },
-            )),
-          ],
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Text('Cancel'),
+                  ),
+                  ElevatedButton(
+                    onPressed: _showAddPollItemDialog,
+                    child: const Text('Add Option'),
+                  ),
+                  ElevatedButton(
+                    onPressed: _createPoll,
+                    child: const Text('Create Poll'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                  child: ListView.builder(
+                itemCount: _pollItems.length,
+                itemBuilder: (context, index) {
+                  return Dismissible(
+                    key: Key(_pollItems[index].hashCode.toString()),
+                    onDismissed: (direction) {
+                      setState(() {
+                        _pollItems.removeAt(index);
+                      });
+                    },
+                    child: Card(
+                      child: ListTile(
+                        title: Text(_pollItems[index].description),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: _pollItems[index]
+                              .options
+                              .map((option) => Text('- $option'))
+                              .toList(),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              )),
+            ],
+          ),
         ),
       ),
     );

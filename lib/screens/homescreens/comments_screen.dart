@@ -7,9 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class CommentsScreen extends ConsumerStatefulWidget {
   final String postId;
+  final String collection;
   final dynamic userData;
   const CommentsScreen(
-      {super.key, required this.postId, required this.userData});
+      {super.key,
+      required this.postId,
+      required this.userData,
+      required this.collection});
 
   @override
   ConsumerState<CommentsScreen> createState() => _CommentsScreenState();
@@ -22,7 +26,7 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
   void postComment(String uid, String name, String profilePic) async {
     try {
       String res = await ref.read(imageRepositoryProvider).postComment(
-            'Post_Picture',
+            widget.collection,
             widget.postId,
             commentEditingController.text,
             uid,
@@ -61,7 +65,7 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
       ),
       body: StreamBuilder(
         stream: FirebaseFirestore.instance
-            .collection('Post_Picture')
+            .collection(widget.collection)
             .doc(widget.postId)
             .collection('comments')
             .orderBy('commentedOn', descending: true) // or true for descending

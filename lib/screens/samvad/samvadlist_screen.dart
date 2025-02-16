@@ -58,7 +58,9 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
       if (!mounted) return;
       // Handle the selected user data
       // print('Selected User: ${selectedUser ['usrName']}');
-      ref.read(chatRepositoryProvider).fetchchatdetails(context,ref, selectedUser['userId']);
+      ref
+          .read(chatRepositoryProvider)
+          .fetchchatdetails(context, ref, selectedUser['userId']);
     }
   }
 
@@ -120,123 +122,168 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Convos'),
+        title: const Text('Convo'),
       ),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: user1Query,
-        builder: (context, user1Snapshot) {
-          if (user1Snapshot.hasError) {
-            return Center(child: Text('Error: ${user1Snapshot.error}'));
-          }
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.fromARGB(255, 184, 197, 200),
+              Color(0xffFFFFFF),
+            ],
+          ),
+        ),
+        child: StreamBuilder<QuerySnapshot>(
+          stream: user1Query,
+          builder: (context, user1Snapshot) {
+            if (user1Snapshot.hasError) {
+              return Center(child: Text('Error: ${user1Snapshot.error}'));
+            }
 
-          if (user1Snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
+            if (user1Snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-          final user1Chats = user1Snapshot.data!.docs.map((doc) {
-            return ChatsListModel.fromMap(doc.data() as Map<String, dynamic>);
-          }).toList();
+            final user1Chats = user1Snapshot.data!.docs.map((doc) {
+              return ChatsListModel.fromMap(doc.data() as Map<String, dynamic>);
+            }).toList();
 
-          return StreamBuilder<QuerySnapshot>(
-            stream: user2Query,
-            builder: (context, user2Snapshot) {
-              if (user2Snapshot.hasError) {
-                return Center(child: Text('Error: ${user2Snapshot.error}'));
-              }
+            return StreamBuilder<QuerySnapshot>(
+              stream: user2Query,
+              builder: (context, user2Snapshot) {
+                if (user2Snapshot.hasError) {
+                  return Center(child: Text('Error: ${user2Snapshot.error}'));
+                }
 
-              if (user2Snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
+                if (user2Snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-              final user2Chats = user2Snapshot.data!.docs.map((doc) {
-                return ChatsListModel.fromMap(
-                    doc.data() as Map<String, dynamic>);
-              }).toList();
+                final user2Chats = user2Snapshot.data!.docs.map((doc) {
+                  return ChatsListModel.fromMap(
+                      doc.data() as Map<String, dynamic>);
+                }).toList();
 
-              // Combine the results
-              final allChats = [...user1Chats, ...user2Chats];
-              allChats
-                  .sort((a, b) => b.lastMsgSentOn.compareTo(a.lastMsgSentOn));
+                // Combine the results
+                final allChats = [...user1Chats, ...user2Chats];
+                allChats
+                    .sort((a, b) => b.lastMsgSentOn.compareTo(a.lastMsgSentOn));
 
-              if (allChats.isEmpty) {
-                return const Center(child: Text('No chats available.'));
-              }
+                if (allChats.isEmpty) {
+                  return const Center(child: Text('No chats available.'));
+                }
 
-              return ListView.builder(
-                itemCount: allChats.length,
-                itemBuilder: (context, index) {
-                  final chat = allChats[index];
-                  final otheruserarray =
-                      chat.user1.contains(currentUserId) ? 'user2' : 'user1';
-                  final otherUser = chat.user1.contains(currentUserId)
-                      ? chat.user2[1] //.firstWhere((id) => id != currentUserId)
-                      : chat
-                          .user1[1]; //.firstWhere((id) => id != currentUserId);
-                  final otherUserId = chat.user1.contains(currentUserId)
-                      ? chat.user2.firstWhere((id) => id != currentUserId)
-                      : chat.user1.firstWhere((id) => id != currentUserId);
-                  final bool ishiidden =
-                      chat.isAnonymus && chat.anonymusFor == userData!.userId
-                          ? true
-                          : false;
+                return ListView.builder(
+                  itemCount: allChats.length,
+                  itemBuilder: (context, index) {
+                    final chat = allChats[index];
+                    final otheruserarray =
+                        chat.user1.contains(currentUserId) ? 'user2' : 'user1';
+                    final otherUser = chat.user1.contains(currentUserId)
+                        ? chat
+                            .user2[1] //.firstWhere((id) => id != currentUserId)
+                        : chat.user1[
+                            1]; //.firstWhere((id) => id != currentUserId);
+                    final otherUserId = chat.user1.contains(currentUserId)
+                        ? chat.user2.firstWhere((id) => id != currentUserId)
+                        : chat.user1.firstWhere((id) => id != currentUserId);
+                    final bool ishiidden =
+                        chat.isAnonymus && chat.anonymusFor == userData!.userId
+                            ? true
+                            : false;
 
-                  return ListTile(
-                    leading: CircleAvatar(
-                      backgroundImage: ishiidden
-                          ? const AssetImage('assets/images/sampleprof.jpeg')
-                          : NetworkImage(otheruserarray == 'user1'
-                              ? chat.user1[2]
-                              : chat.user2[2]),
-                    ),
-                    title: ishiidden
-                        ? const Text("Anonymous User")
-                        : !ishiidden && chat.isAnonymus
-                            ? Text(otherUser + ' As Anonymus')
-                            : Text(otherUser),
-                    subtitle: Text(chat.lastmsg),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => ChatScreen(
-                            chatId: chat.chatId,
-                            sndrUsrName: userData!.usrName,
-                            rcvrUsrName:
-                                ishiidden ? "Anonymus User" : otherUser,
-                            senderId: currentUserId,
-                            receiverId: otherUserId,
+                    return Column(
+                      children: [
+                        ListTile(
+                          leading: CircleAvatar(
+                            backgroundImage: ishiidden
+                                ? const AssetImage(
+                                    'assets/images/sampleprof.jpeg')
+                                : NetworkImage(otheruserarray == 'user1'
+                                    ? chat.user1[2]
+                                    : chat.user2[2]),
                           ),
+                          title: ishiidden
+                              ? const Text(
+                                  "Anonymous User",
+                                  style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold),
+                                )
+                              : !ishiidden && chat.isAnonymus
+                                  ? Text(
+                                      otherUser + ' As Anonymus',
+                                      style: const TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.bold),
+                                    )
+                                  : Text(
+                                      otherUser,
+                                      style: const TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.bold),
+                                    ),
+                          subtitle: Text(
+                            chat.lastmsg,
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.normal),
+                          ),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ChatScreen(
+                                  chatId: chat.chatId,
+                                  sndrUsrName: userData!.usrName,
+                                  rcvrUsrName:
+                                      ishiidden ? "Anonymus User" : otherUser,
+                                  senderId: currentUserId,
+                                  receiverId: otherUserId,
+                                ),
+                              ),
+                            );
+                          },
                         ),
-                      );
-                    },
-                  );
-                },
-              );
-            },
-          );
-        },
+                        const Divider(
+                          indent: 10,
+                          endIndent: 10,
+                          color: Color.fromARGB(111, 242, 129, 121),
+                          thickness: 3,
+                        )
+                      ],
+                    );
+                  },
+                );
+              },
+            );
+          },
+        ),
       ),
       floatingActionButton: Stack(
         children: [
           Positioned(
-            bottom: 100.0, // Adjust this value to control the vertical spacing
+            bottom: 100.0,
             right: 20.0,
             child: FloatingActionButton(
-                onPressed: () {
-                  // Action for the first button
-                  enterAnam(ref, context);
-                },
-                child: const Icon(Icons.web)),
+              onPressed: () {
+                enterAnam(ref, context);
+              },
+              heroTag: "web_button", // Unique tag for the web button
+              child: const Icon(Icons.web),
+            ),
           ),
           Positioned(
-            bottom: 20.0, // Positioned below the first button
+            bottom: 20.0,
             right: 20.0,
             child: FloatingActionButton(
-                onPressed: () {
-                  // Action for the second button
-                  _showSearchDialog();
-                },
-                child: const Icon(Icons.message_outlined)),
+              onPressed: () {
+                _showSearchDialog();
+              },
+              heroTag: "message_button", // Unique tag for the message button
+              child: const Icon(Icons.message_outlined),
+            ),
           ),
         ],
       ),

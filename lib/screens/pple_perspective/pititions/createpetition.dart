@@ -32,7 +32,7 @@ class _CreatePetitionScreenState extends ConsumerState<CreatePetitionScreen> {
     'Government Accountability',
     'Human Rights'
   ];
-  final List<String> _mediaTypes = ['Photo', 'Audio', 'Video', 'Document'];
+  final List<String> _mediaTypes = ['Photo', 'Audio', 'Video'];
 
   Future<void> _pickMedia() async {
     try {
@@ -124,148 +124,161 @@ class _CreatePetitionScreenState extends ConsumerState<CreatePetitionScreen> {
           if (isload) const CircularProgressIndicator()
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                // Title Field
-                TextFormField(
-                  controller: _titleController,
-                  decoration:
-                      const InputDecoration(labelText: 'Petition Title'),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter a title';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 20),
-
-                // Petition Type and Media Type Dropdowns
-
-                DropdownButtonFormField<String>(
-                  value: _selectedPetitionType,
-                  hint: const Text(
-                    'Select Petition Type',
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.fromARGB(255, 184, 197, 200),
+              Color(0xffFFFFFF),
+            ],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  // Title Field
+                  TextFormField(
+                    controller: _titleController,
+                    decoration:
+                        const InputDecoration(labelText: 'Petition Title'),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter a title';
+                      }
+                      return null;
+                    },
                   ),
-                  items: _petitionTypes.map((type) {
-                    return DropdownMenuItem(
-                      value: type,
-                      child: Text(type),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedPetitionType = value;
-                    });
-                  },
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please select a petition type';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 15),
-                DropdownButtonFormField<String>(
-                  value: _selectedMediaType,
-                  hint: const Text('Select Media Type'),
-                  items: _mediaTypes.map((type) {
-                    return DropdownMenuItem(
-                      value: type,
-                      child: Text(type),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedMediaType = value;
-                    });
-                  },
-                ),
+                  const SizedBox(height: 20),
 
-                const SizedBox(height: 20),
+                  // Petition Type and Media Type Dropdowns
 
-                // Media Selection Button
-                ElevatedButton(
-                  onPressed: _selectedMediaType != null ? _pickMedia : null,
-                  child: const Text('Select Media'),
-                ),
-                const SizedBox(height: 20),
+                  DropdownButtonFormField<String>(
+                    value: _selectedPetitionType,
+                    hint: const Text(
+                      'Select Petition Type',
+                    ),
+                    items: _petitionTypes.map((type) {
+                      return DropdownMenuItem(
+                        value: type,
+                        child: Text(type),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedPetitionType = value;
+                      });
+                    },
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please select a petition type';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 15),
+                  DropdownButtonFormField<String>(
+                    value: _selectedMediaType,
+                    hint: const Text('Select Media Type'),
+                    items: _mediaTypes.map((type) {
+                      return DropdownMenuItem(
+                        value: type,
+                        child: Text(type),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        _selectedMediaType = value;
+                      });
+                    },
+                  ),
 
-                // Display Selected Media as Tabs
-                _mediaFiles.isNotEmpty
-                    ? DefaultTabController(
-                        length: _mediaFiles.length,
-                        child: Column(
-                          children: [
-                            TabBar(
-                              isScrollable: true,
-                              tabs: _mediaFiles.map((file) {
-                                return Tab(
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        file.file.path.split('/').last,
-                                        overflow: TextOverflow.ellipsis,
-                                        maxLines: 1,
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.close),
-                                        onPressed: () {
-                                          setState(() {
-                                            _mediaFiles.remove(file);
-                                          });
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                            SizedBox(
-                              height: 200, // Adjust height as needed
-                              child: TabBarView(
-                                children: _mediaFiles.map((file) {
-                                  if (file.type == MediaType.photo) {
-                                    return Image.file(file.file);
-                                  } else if (file.type == MediaType.audio) {
-                                    return AudioPlayerWidget(
-                                        audiofile: file.file);
-                                  } else if (file.type == MediaType.video) {
-                                    return VideoPlayerWidget(
-                                        videoFile: file.file);
-                                  } else {
-                                    return Text(file.file.path.split('/').last);
-                                  }
+                  const SizedBox(height: 20),
+
+                  // Media Selection Button
+                  ElevatedButton(
+                    onPressed: _selectedMediaType != null ? _pickMedia : null,
+                    child: const Text('Select Media'),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Display Selected Media as Tabs
+                  _mediaFiles.isNotEmpty
+                      ? DefaultTabController(
+                          length: _mediaFiles.length,
+                          child: Column(
+                            children: [
+                              TabBar(
+                                isScrollable: true,
+                                tabs: _mediaFiles.map((file) {
+                                  return Tab(
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          file.file.path.split('/').last,
+                                          overflow: TextOverflow.ellipsis,
+                                          maxLines: 1,
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(Icons.close),
+                                          onPressed: () {
+                                            setState(() {
+                                              _mediaFiles.remove(file);
+                                            });
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  );
                                 }).toList(),
                               ),
-                            ),
-                          ],
-                        ),
-                      )
-                    : Container(),
+                              SizedBox(
+                                height: 200, // Adjust height as needed
+                                child: TabBarView(
+                                  children: _mediaFiles.map((file) {
+                                    if (file.type == MediaType.photo) {
+                                      return Image.file(file.file);
+                                    } else if (file.type == MediaType.audio) {
+                                      return AudioPlayerWidget(
+                                          audiofile: file.file);
+                                    } else if (file.type == MediaType.video) {
+                                      return VideoPlayerWidget(
+                                          videoFile: file.file);
+                                    } else {
+                                      return Text(
+                                          file.file.path.split('/').last);
+                                    }
+                                  }).toList(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : Container(),
 
-                const SizedBox(height: 20),
+                  const SizedBox(height: 20),
 
-                // Description Field
-                TextFormField(
-                  controller: _descriptionController,
-                  decoration: const InputDecoration(labelText: 'Description'),
-                  maxLines: null, // Allows for multiple lines
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter a description';
-                    }
-                    return null;
-                  },
-                ),
-              ],
+                  // Description Field
+                  TextFormField(
+                    controller: _descriptionController,
+                    decoration: const InputDecoration(labelText: 'Description'),
+                    maxLines: null, // Allows for multiple lines
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter a description';
+                      }
+                      return null;
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),

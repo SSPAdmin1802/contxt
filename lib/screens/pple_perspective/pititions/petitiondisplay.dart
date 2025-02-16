@@ -36,14 +36,14 @@ class PetitionDetails extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Extract the media URLs from the petition data
     final List<dynamic> mediaUrls = petition['mediaUrls'] ?? [];
-    final currusr=ref.read(pplprespectiveRepositoryProvider).auth.currentUser!.uid;
+    final currusr =
+        ref.read(pplprespectiveRepositoryProvider).auth.currentUser!.uid;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(petition['title']),
         actions: [
-          if (petition['createdBy'] ==currusr
-              )
+          if (petition['createdBy'] == currusr)
             IconButton(
               icon: const Icon(Icons.delete, size: 40.0),
               onPressed: () async {
@@ -66,140 +66,161 @@ class PetitionDetails extends ConsumerWidget {
             )
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Petition Type
-              Text(
-                'Petition Type: ${petition['petitionType']}',
-                style: const TextStyle(fontSize: 18.0),
-              ),
-              const SizedBox(height: 16.0),
-
-              // Description
-              Text(
-                'Description: ${petition['description']}',
-                style: const TextStyle(fontSize: 16.0),
-              ),
-              const SizedBox(height: 16.0),
-
-              // Signatures
-              Text(
-                'Signatures: ${petition['signatures'].length}',
-                style: const TextStyle(fontSize: 18.0),
-              ),
-              const SizedBox(height: 16.0),
-
-              // Signatures
-              Text(
-                'Opposition: ${petition['disagrees'].length}',
-                style: const TextStyle(fontSize: 18.0),
-              ),
-              const SizedBox(height: 16.0),
-
-              // Media Section
-              if (mediaUrls.isNotEmpty) ...[
-                const Text(
-                  'Media:',
-                  style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8.0),
-                ...mediaUrls.map((url) {
-                  if (url.contains('jpg') ||
-                      url.contains('png') ||
-                      url.contains('jpeg')) {
-                    // Display Image
-                    return Padding(
-                        padding: const EdgeInsets.only(bottom: 8.0),
-                        child: CachedNetworkImage(
-                          imageUrl: url,
-                          placeholder: (context, url) =>
-                              const CircularProgressIndicator(),
-                          errorWidget: (context, url, error) =>
-                              const Icon(Icons.error),
-                        ));
-                  } else if (url.contains('mp4') || url.contains('mov')) {
-                    // Display Video
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 8.0),
-                      child: AspectRatio(
-                        aspectRatio: 16 / 9,
-                        child: VideoPlayerWidget(videoUrl: url),
-                      ),
-                    );
-                  } else if (url.contains('mp3') || url.contains('wav')) {
-                    // Display Audio
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 150, vertical: 5),
-                      child: AudioPlayerWidget(audioUrl: url),
-                    );
-                  } else {
-                    const SizedBox(height: 8.0); // Unsupported media type
-                    return TextButton(
-                      onPressed: () async {
-                        // Download and open the document
-                        await _downloadAndOpenDocument(url);
-                      },
-                      child: const Text(
-                          'Preview not available, click here to download media'),
-                    );
-                  }
-                }),
-              ],
-              const SizedBox(height: 16.0),
-              if (!petition['signatures'].contains(currusr))
-                ElevatedButton(
-                    onPressed: () async {
-                      final String res = await ref
-                          .read(pplprespectiveRepositoryProvider)
-                          .petSignorunsign(petid, 'Sign',
-                              petition['disagrees'].contains(currusr),currusr);
-                      if (res == 'Success') {
-                        if (context.mounted) {
-                          showSnackBar(
-                              context: context,
-                              content: "You have signed this petition");
-                          Navigator.pop(context);
-                        }
-                      } else {
-                        if (context.mounted) {
-                          showSnackBar(
-                              context: context,
-                              content:
-                                  "Something went wrong Please try later $res");
-                          // Navigator.pop(context);
-                        }
-                      }
-                    },
-                    child: const Text('Sign Petition')),
-              if (!petition['disagrees'].contains(currusr))
-                ElevatedButton(
-                    onPressed: () async {
-                      final String res = await ref
-                          .read(pplprespectiveRepositoryProvider)
-                          .petSignorunsign(petid, 'unsign',
-                              petition['signatures'].contains(currusr),currusr);
-                      if (res == 'Success') {
-                        if (context.mounted) {
-                          showSnackBar(
-                              context: context,
-                              content: "You have disagreed this petition");
-                          Navigator.pop(context);
-                        }
-                      } else {
-                        if (context.mounted) {
-                          showSnackBar(
-                              context: context,
-                              content: "Something went wrong Please try later");
-                        }
-                      }
-                    },
-                    child: const Text('Disagree'))
+      body: Container(
+        width: MediaQuery.of(context).size.width,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color.fromARGB(255, 184, 197, 200),
+              Color(0xffFFFFFF),
             ],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Petition Type
+                Text(
+                  'Petition Type: ${petition['petitionType']}',
+                  style: const TextStyle(fontSize: 18.0),
+                ),
+                const SizedBox(height: 16.0),
+
+                // Description
+                Text(
+                  'Description: ${petition['description']}',
+                  style: const TextStyle(fontSize: 16.0),
+                ),
+                const SizedBox(height: 16.0),
+
+                // Signatures
+                Text(
+                  'Signatures: ${petition['signatures'].length}',
+                  style: const TextStyle(fontSize: 18.0),
+                ),
+                const SizedBox(height: 16.0),
+
+                // Signatures
+                Text(
+                  'Opposition: ${petition['disagrees'].length}',
+                  style: const TextStyle(fontSize: 18.0),
+                ),
+                const SizedBox(height: 16.0),
+
+                // Media Section
+                if (mediaUrls.isNotEmpty) ...[
+                  const Text(
+                    'Media:',
+                    style:
+                        TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8.0),
+                  ...mediaUrls.map((url) {
+                    if (url.contains('jpg') ||
+                        url.contains('png') ||
+                        url.contains('jpeg')) {
+                      // Display Image
+                      return Padding(
+                          padding: const EdgeInsets.only(bottom: 8.0),
+                          child: CachedNetworkImage(
+                            imageUrl: url,
+                            placeholder: (context, url) =>
+                                const CircularProgressIndicator(),
+                            errorWidget: (context, url, error) =>
+                                const Icon(Icons.error),
+                          ));
+                    } else if (url.contains('mp4') || url.contains('mov')) {
+                      // Display Video
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8.0),
+                        child: AspectRatio(
+                          aspectRatio: 16 / 9,
+                          child: VideoPlayerWidget(videoUrl: url),
+                        ),
+                      );
+                    } else if (url.contains('mp3') || url.contains('wav')) {
+                      // Display Audio
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 150, vertical: 5),
+                        child: AudioPlayerWidget(audioUrl: url),
+                      );
+                    } else {
+                      const SizedBox(height: 8.0); // Unsupported media type
+                      return TextButton(
+                        onPressed: () async {
+                          // Download and open the document
+                          await _downloadAndOpenDocument(url);
+                        },
+                        child: const Text(
+                            'Preview not available, click here to download media'),
+                      );
+                    }
+                  }),
+                ],
+                const SizedBox(height: 16.0),
+                if (!petition['signatures'].contains(currusr))
+                  ElevatedButton(
+                      onPressed: () async {
+                        final String res = await ref
+                            .read(pplprespectiveRepositoryProvider)
+                            .petSignorunsign(
+                                petid,
+                                'Sign',
+                                petition['disagrees'].contains(currusr),
+                                currusr);
+                        if (res == 'Success') {
+                          if (context.mounted) {
+                            showSnackBar(
+                                context: context,
+                                content: "You have signed this petition");
+                            Navigator.pop(context);
+                          }
+                        } else {
+                          if (context.mounted) {
+                            showSnackBar(
+                                context: context,
+                                content:
+                                    "Something went wrong Please try later $res");
+                            // Navigator.pop(context);
+                          }
+                        }
+                      },
+                      child: const Text('Sign Petition')),
+                if (!petition['disagrees'].contains(currusr))
+                  ElevatedButton(
+                      onPressed: () async {
+                        final String res = await ref
+                            .read(pplprespectiveRepositoryProvider)
+                            .petSignorunsign(
+                                petid,
+                                'unsign',
+                                petition['signatures'].contains(currusr),
+                                currusr);
+                        if (res == 'Success') {
+                          if (context.mounted) {
+                            showSnackBar(
+                                context: context,
+                                content: "You have disagreed this petition");
+                            Navigator.pop(context);
+                          }
+                        } else {
+                          if (context.mounted) {
+                            showSnackBar(
+                                context: context,
+                                content:
+                                    "Something went wrong Please try later");
+                          }
+                        }
+                      },
+                      child: const Text('Disagree'))
+              ],
+            ),
           ),
         ),
       ),
