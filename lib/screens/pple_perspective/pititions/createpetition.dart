@@ -151,6 +151,9 @@ class _CreatePetitionScreenState extends ConsumerState<CreatePetitionScreen> {
                       if (value == null || value.isEmpty) {
                         return 'Please enter a title';
                       }
+                      if (value.length > 100) {
+                        return 'Title should be less than 100 charcters';
+                      }
                       return null;
                     },
                   ),

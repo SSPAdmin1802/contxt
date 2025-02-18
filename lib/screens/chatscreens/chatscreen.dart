@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
+// import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -22,14 +22,17 @@ class ChatScreen extends ConsumerStatefulWidget {
   final String rcvrUsrName;
   final String senderId;
   final String receiverId;
+  final String reporteBy;
 
-  const ChatScreen(
-      {super.key,
-      required this.receiverId,
-      required this.senderId,
-      required this.rcvrUsrName,
-      required this.sndrUsrName,
-      required this.chatId});
+  const ChatScreen({
+    super.key,
+    required this.receiverId,
+    required this.senderId,
+    required this.rcvrUsrName,
+    required this.sndrUsrName,
+    required this.chatId,
+    required this.reporteBy,
+  });
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -41,7 +44,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final ScrollController _scrollController = ScrollController();
   File? _selectedFile;
-  bool _showKeyboardOptions = false;
+  // bool _showKeyboardOptions = false;
 
   void _sendMessage() async {
     final String message = _messageController.text.trim();
@@ -133,29 +136,61 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _pickFile() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles();
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: [
+        'jpg',
+        'jpeg',
+        'png', // Images
+        'mp3',
+        'wav',
+        'ogg', // Audio
+        'mp4',
+        'webm', // Video
+        'pdf',
+        'doc',
+        'docx',
+        'txt',
+        'csv', // Documents
+      ],
+      allowMultiple: false,
+    );
     if (result != null) {
-      setState(() {
-        _selectedFile = File(result.files.single.path!);
-      });
+      PlatformFile file = result.files[0];
+      if (file.size <= 100 * 1024 * 1024) {
+        // 100 MB in bytes
+        setState(() {
+          _selectedFile = File(file.path!);
+        });
+      } else {
+        if (!mounted) return;
+        showSnackBar(
+            context: context, content: 'File size exceeds 100MB limit');
+      }
     }
   }
 
-  Future<void> _pickImage() async {
-    final pickedFile =
-        await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      setState(() {
-        _selectedFile = File(pickedFile.path);
-      });
-    }
+  void reportusr(bool report) async {
+    await ref
+        .read(chatRepositoryProvider)
+        .reportuser(widget.chatId, widget.senderId, report);
   }
 
-  void _toggleKeyboardOptions() {
-    setState(() {
-      _showKeyboardOptions = !_showKeyboardOptions;
-    });
-  }
+  // Future<void> _pickImage() async {
+  //   final pickedFile =
+  //       await ImagePicker().pickImage(source: ImageSource.gallery);
+  //   if (pickedFile != null) {
+  //     setState(() {
+  //       _selectedFile = File(pickedFile.path);
+  //     });
+  //   }
+  // }
+
+  // void _toggleKeyboardOptions() {
+  //   setState(() {
+  //     _showKeyboardOptions = !_showKeyboardOptions;
+  //   });
+  // }
 
   @override
   void dispose() {
@@ -167,9 +202,61 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.rcvrUsrName),
-      ),
+      appBar: AppBar(title: Text(widget.rcvrUsrName), actions: [
+        IconButton(
+          onPressed: () {
+            final bool rprtbyme = widget.reporteBy == widget.senderId;
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return AlertDialog(
+                  title: Text(rprtbyme ? 'Report user' : 'Withdraw report'),
+                  content: SizedBox(
+                    height: MediaQuery.of(context).size.height *
+                        0.1, // Half the screen height
+                    width: MediaQuery.of(context).size.width,
+                    child: Center(
+                        child: Text(
+                      rprtbyme
+                          ? 'Do you want to withdraw the report.'
+                          : 'After reporting, user won\'t be able to send you message, do you whish to continue',
+                      style: const TextStyle(fontSize: 20),
+                    )),
+                  ),
+                  actions: <Widget>[
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).pop(); // Close the dialog
+                      },
+                      child: const Text('Cancel'),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        reportusr(!rprtbyme);
+                        Navigator.of(context).pop();
+                        showSnackBar(
+                            context: context,
+                            content: rprtbyme
+                                ? 'Report rejected'
+                                : "The user is reported, Our team will take necessory action");
+
+                        Navigator.of(context).pop();
+                      },
+                      child: Text(!rprtbyme ? 'Report' : 'Withdraw'),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+          icon: Icon(
+            widget.reporteBy == widget.senderId
+                ? Icons.report_off_outlined
+                : Icons.report_gmailerrorred_outlined,
+            size: 30,
+          ),
+        )
+      ]),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -235,8 +322,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               ? MainAxisAlignment.end
                               : MainAxisAlignment.start,
                           children: [
-                            Text(timeago.format(
-                                (message['chatSentOn'] as Timestamp).toDate())),
                             Container(
                               margin: const EdgeInsets.symmetric(
                                   vertical: 4, horizontal: 8),
@@ -305,9 +390,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                 ],
                               ),
                             ),
-                            const SizedBox(
-                              height: 2,
-                            ),
+                            Column(
+                                mainAxisAlignment: isMe
+                                    ? MainAxisAlignment.end
+                                    : MainAxisAlignment.start,
+                                children: [
+                                  Text(timeago.format(
+                                      (message['chatSentOn'] as Timestamp)
+                                          .toDate())),
+                                ])
                             // Text(message['chatSentOn'].toString())
                           ],
                         ),
@@ -341,46 +432,46 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               ),
               ),
             // ... (Message input area) ...
-            if (_showKeyboardOptions) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.emoji_emotions),
-                    onPressed: () {
-                      // Open emoji keyboard
-                    },
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.attach_file),
-                    onPressed: _pickFile,
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.image),
-                    onPressed: _pickImage,
-                  ),
-                  AudioRecorderWidget(
-                    onRecordingComplete: (File? recordedFile) {
-                      if (recordedFile != null) {
-                        // Handle the recorded file (e.g., upload, play, or display)
-                        _selectedFile = recordedFile;
-                      } else {
-                        // Handle the case where recording failed
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Recording failed')),
-                        );
-                      }
-                    },
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.gif),
-                    onPressed: () {
-                      // Open GIF keyboard
-                    },
-                  ),
-                ],
-              ),
-            ],
+            // if (_showKeyboardOptions) ...[
+            //   Row(
+            //     mainAxisAlignment: MainAxisAlignment.spaceAround,
+            //     children: [
+            //       IconButton(
+            //         icon: const Icon(Icons.emoji_emotions),
+            //         onPressed: () {
+            //           // Open emoji keyboard
+            //         },
+            //       ),
+            //       IconButton(
+            //         icon: const Icon(Icons.attach_file),
+            //         onPressed: _pickFile,
+            //       ),
+            //       IconButton(
+            //         icon: const Icon(Icons.image),
+            //         onPressed: _pickImage,
+            //       ),
+            //       AudioRecorderWidget(
+            //         onRecordingComplete: (File? recordedFile) {
+            //           if (recordedFile != null) {
+            //             // Handle the recorded file (e.g., upload, play, or display)
+            //             _selectedFile = recordedFile;
+            //           } else {
+            //             // Handle the case where recording failed
+            //             ScaffoldMessenger.of(context).showSnackBar(
+            //               const SnackBar(content: Text('Recording failed')),
+            //             );
+            //           }
+            //         },
+            //       ),
+            //       IconButton(
+            //         icon: const Icon(Icons.gif),
+            //         onPressed: () {
+            //           // Open GIF keyboard
+            //         },
+            //       ),
+            //     ],
+            //   ),
+            // ],
             // Add your input field and send button here
             Padding(
               padding: const EdgeInsets.all(8.0),
@@ -401,15 +492,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.send),
+                    icon: const Icon(
+                      Icons.send,
+                      size: 30,
+                    ),
                     onPressed: _sendMessage,
                   ),
+                  // IconButton(
+                  //   icon: _showKeyboardOptions
+                  //       ? const Icon(Icons.keyboard_arrow_down)
+                  //       : const Icon(Icons.keyboard_arrow_up),
+                  //   onPressed: _toggleKeyboardOptions,
+                  // ),
                   IconButton(
-                    icon: _showKeyboardOptions
-                        ? const Icon(Icons.keyboard_arrow_down)
-                        : const Icon(Icons.keyboard_arrow_up),
-                    onPressed: _toggleKeyboardOptions,
-                  ),
+                      onPressed: _pickFile,
+                      icon: const Icon(
+                        Icons.file_copy_outlined,
+                        size: 30,
+                      ))
                 ],
               ),
             ),

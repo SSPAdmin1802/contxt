@@ -104,22 +104,24 @@ class PostCard extends ConsumerWidget {
                     const SizedBox(
                       height: 10,
                     ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pushNamed(context, FullScreenImage.routeName,
-                            arguments: {'post': post});
-                      },
-                      child: ClipRRect(
-                        // Add ClipRRect
-                        borderRadius: BorderRadius.circular(
-                            10), // Same radius as the Container
-                        child: Image.network(
-                          post.imgPostUrl,
-                          fit: BoxFit
-                              .cover, // Important: Use BoxFit.cover or BoxFit.fill
+                    if (post.imgPostUrl.isNotEmpty)
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.pushNamed(
+                              context, FullScreenImage.routeName,
+                              arguments: {'post': post});
+                        },
+                        child: ClipRRect(
+                          // Add ClipRRect
+                          borderRadius: BorderRadius.circular(
+                              10), // Same radius as the Container
+                          child: Image.network(
+                            post.imgPostUrl,
+                            fit: BoxFit
+                                .cover, // Important: Use BoxFit.cover or BoxFit.fill
+                          ),
                         ),
                       ),
-                    ),
                     const SizedBox(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -136,8 +138,8 @@ class PostCard extends ConsumerWidget {
                               children: [
                                 Image.asset(
                                   entry.value,
-                                  width: 45,
-                                  height: 45,
+                                  width: 40,
+                                  height: 40,
                                 ),
                                 const SizedBox(
                                   height: 10,

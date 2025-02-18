@@ -3,7 +3,9 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:contxt/controllers/auth/auth_provider.dart';
+import 'package:contxt/models/audio_post_model.dart';
 import 'package:contxt/models/img_post_model.dart';
+import 'package:contxt/models/video_post_model.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
@@ -70,6 +72,23 @@ class ImageRepository {
       res = err.toString();
     }
     return res;
+  }
+
+  Future<dynamic> getPostdetails(String postId, String coll) async {
+    try {
+      DocumentSnapshot doc = await firestore.collection(coll).doc(postId).get();
+      if (doc.exists) {
+        return coll == 'Post_Video'
+            ? VdoPostModel.fromDocument(doc)
+            : coll == 'Post_Picture'
+                ? ImgPostModel.fromDocument(doc)
+                : AdoPostModel.fromDocument(doc);
+      } else {
+        return ""; // Or handle the non-existence case differently
+      }
+    } catch (err) {
+      return "";
+    }
   }
 
   Future<String> cmprsSlctdFile(String filePath, String type) async {

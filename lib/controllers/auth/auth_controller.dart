@@ -28,9 +28,11 @@ class AuthController {
     return user;
   }
 
-   signUpUser(BuildContext context, String emailAddress, String password,
-      String userName) {
-    authRepository.signUpUser(context, emailAddress, password, userName);
+  signUpUser(BuildContext context, String emailAddress, String password,
+      String userName) async {
+    String res = await authRepository.signUpUser(
+        context, emailAddress, password, userName);
+    return res;
   }
 
   //  signInUser(BuildContext context, String emailAddress, String password) {

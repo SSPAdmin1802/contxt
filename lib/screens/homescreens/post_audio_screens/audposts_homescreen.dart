@@ -21,8 +21,9 @@ class AudioListScreen extends ConsumerWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xff60696b),
-              Color(0xffFFFFFF),
+              Color(0xff71c3f7),
+              Color(0xff58a2e0),
+              Color(0xfff6f6f6),
               // Color.fromARGB(255, 81, 77, 77),
             ],
           ),

@@ -98,7 +98,7 @@ class _PostScreenState extends ConsumerState<PostScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Upload Post'),
+        // title: const Text('Upload Post'),
         actions: [
           if (!isLoading)
             TextButton(
@@ -110,7 +110,7 @@ class _PostScreenState extends ConsumerState<PostScreen>
                     Text(
                       'Upload',
                       style: TextStyle(
-                          color:  Color.fromARGB(255, 253, 122, 62),
+                          color: Color.fromARGB(255, 253, 122, 62),
                           fontWeight: FontWeight.bold,
                           fontSize: 20),
                     ),
@@ -232,7 +232,7 @@ class _PostScreenState extends ConsumerState<PostScreen>
           child: Padding(
             padding: const EdgeInsets.all(2.0),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 TextButton(
                   onPressed: () {
@@ -267,17 +267,17 @@ class _PostScreenState extends ConsumerState<PostScreen>
                       style: TextStyle(
                           color: Colors.white, fontWeight: FontWeight.bold)),
                 ),
-                const VerticalDivider(
-                  thickness: 2.0,
-                ),
-                TextButton(
-                  onPressed: () {
-                    selectedType = 'Text';
-                  },
-                  child: const Text('Text',
-                      style: TextStyle(
-                          color: Colors.white, fontWeight: FontWeight.bold)),
-                ),
+                // const VerticalDivider(
+                //   thickness: 2.0,
+                // ),
+                // TextButton(
+                //   onPressed: () {
+                //     selectedType = 'Text';
+                //   },
+                //   child: const Text('Text',
+                //       style: TextStyle(
+                //           color: Colors.white, fontWeight: FontWeight.bold)),
+                // ),
               ],
             ),
           ),
@@ -314,12 +314,13 @@ class _PostScreenState extends ConsumerState<PostScreen>
   Widget _buildMediaDisplay() {
     if (isLoading) {
       return ColorFiltered(
-        colorFilter: ColorFilter.mode(
-            Colors.black.withOpacity(opacity), BlendMode.darken),
-        child: const CircularProgressIndicator(
-          color: Colors.white,
-        ),
-      );
+          colorFilter: ColorFilter.mode(
+              Colors.black.withOpacity(opacity), BlendMode.darken),
+          child: const Center(
+            child: CircularProgressIndicator(
+              color: Colors.blue,
+            ),
+          ));
     } else if (selectedType == 'Image') {
       return ColorFiltered(
         colorFilter: ColorFilter.mode(
@@ -483,13 +484,16 @@ class _PostScreenState extends ConsumerState<PostScreen>
                 ? FileType.audio
                 : FileType.video,
       );
-
+      setState(() {
+        isLoading=true;
+      });
       if (result != null) {
+
         final filesingle = result.files.single;
 
         // Check file size
         if (filesingle.size >
-            (selectedType == 'Video' ? 10 * 1024 * 1024 : 5 * 1024 * 1024)) {
+            (selectedType == 'Audio' ? 5 * 1024 * 1024 : 20 * 1024 * 1024)) {
           // Handle file size validation
           if (!mounted) return;
           if (selectedType == 'Video') {
@@ -499,6 +503,9 @@ class _PostScreenState extends ConsumerState<PostScreen>
             showSnackBar(
                 context: context, content: 'File size exceeds 5 MB limit ');
           }
+          setState(() {
+            isLoading=false;
+          });
           return;
         }
 
@@ -533,6 +540,7 @@ class _PostScreenState extends ConsumerState<PostScreen>
                   },
                 );
             }
+          isLoading=false;
           },
         );
       }

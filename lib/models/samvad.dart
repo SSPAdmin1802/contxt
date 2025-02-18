@@ -10,18 +10,19 @@ class ChatsListModel {
   final Timestamp lastMsgSentOn;
   final bool isAnonymus;
   final String anonymusFor;
+  final String reportedBy;
 
-  ChatsListModel({
-    required this.chatId,
-    required this.users,
-    required this.user1,
-    required this.user2,
-    required this.lastmsg,
-    required this.lastMsgSentOn,
-    required this.anonymusFor,
-    required this.isAnonymus,
-    required this.lastMsgSentBy
-  });
+  ChatsListModel(
+      {required this.chatId,
+      required this.users,
+      required this.user1,
+      required this.user2,
+      required this.lastmsg,
+      required this.lastMsgSentOn,
+      required this.anonymusFor,
+      required this.isAnonymus,
+      required this.lastMsgSentBy,
+      required this.reportedBy});
 
   factory ChatsListModel.fromMap(Map<String, dynamic> map) {
     return ChatsListModel(
@@ -34,6 +35,7 @@ class ChatsListModel {
       anonymusFor: map['anonymusFor'],
       isAnonymus: map['isAnonymus'],
       lastMsgSentBy: map['lastMsgSentBy'],
+      reportedBy: map['reportedBy'],
     );
   }
   Map<String, dynamic> toJson() {
@@ -47,6 +49,7 @@ class ChatsListModel {
       'anonymusFor': anonymusFor,
       'isAnonymus': isAnonymus,
       'lastMsgSentBy': lastMsgSentBy,
+      'reportedBy': reportedBy,
     };
   }
 }

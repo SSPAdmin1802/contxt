@@ -7,6 +7,8 @@ import 'package:contxt/screens/upload/postupload.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../widgets/appbar.dart';
+
 class LandingScreen extends ConsumerStatefulWidget {
   const LandingScreen({super.key});
 
@@ -84,7 +86,12 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
                     .read(authRepositoryProvider)
                     .sendFeedback(feedbackController.text);
                 if (!context.mounted) return;
-                if (ress != 'Success') {
+                if (ress == 'Success') {
+                  showSnackBar(
+                      context: context,
+                      content:
+                          'Thankyou!!!. Your feedback will be considered for future updates.');
+                } else {
                   showSnackBar(
                       context: context,
                       content: 'Failed to send feedback, please try again');
@@ -102,7 +109,11 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientAppBar(
+        colors: const [
+          Color(0xffFFFFFF),
+          Color(0xff71c3f7),
+        ],
         title: InkWell(
           onTap: () {
             showFeedbackDialog(context);
@@ -118,16 +129,49 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
           IconButton(
             icon: const Icon(
               Icons.workspace_premium,
-              size: 40,
+              size: 30,
               color: Color.fromARGB(239, 234, 76, 9),
             ),
             onPressed: () {
-              // Handle notification button press
+              showDialog(
+                context: context,
+                barrierDismissible:
+                    false, // Prevent dismissing by tapping outside
+                builder: (BuildContext dialogContext) {
+                  return AlertDialog(
+                    title: const Text('StarBoard'),
+                    content: const SizedBox(
+                      height: 60,
+                      width: 300,
+                      child: Column(
+                        children: [
+                          Text('Results will be displayed soon...'),
+                          Text(
+                            'If you cant see the StarBoard try updating the app.',
+                            style:
+                                TextStyle(color: Color.fromARGB(97, 0, 0, 0)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    actions: <Widget>[
+                      // You can add buttons here if needed, e.g., a "Cancel" button
+                      TextButton(
+                        child: const Text('Close'),
+                        onPressed: () {
+                          Navigator.of(dialogContext)
+                              .pop(); // Dismiss the dialog
+                        },
+                      ),
+                    ],
+                  );
+                },
+              );
             },
           ),
           IconButton(
             icon: const Icon(Icons.photo_library_outlined,
-                size: 40, color: Color.fromARGB(239, 234, 76, 9)),
+                size: 30, color: Color.fromARGB(239, 234, 76, 9)),
             onPressed: () {
               // Handle add image button press
               Navigator.pushNamed(

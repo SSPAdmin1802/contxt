@@ -1,5 +1,6 @@
 import 'package:contxt/commonutilities.dart';
 import 'package:contxt/controllers/auth/auth_controller.dart';
+import 'package:contxt/screens/authscreen/term_cond.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -72,11 +73,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     setState(() {
       isloading = true;
     });
-    await ref
+    String res = await ref
         .read(authControllerProvider)
         .signUpUser(context, email!, password!, username!);
-    _isAnimating = false;
-    _hasAnimated = false;
+    if (res == 'usertaken' || res.contains('Failure')) {
+      setState(() {
+        isloading = false;
+      });
+    } else {
+      _isAnimating = false;
+      _hasAnimated = false;
+    }
   }
 
   void singin() async {
@@ -163,8 +170,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Color(0xffebf4f5),
-                Color(0xffd3f3f1),
+                Color(0xff2c6cbc),
+                Color(0xff71c3f7),
+                Color(0xfff6f6f6),
               ],
             ),
           ),
@@ -177,24 +185,24 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                 child: ScaleTransition(
                   scale: _scaleAnimation,
                   child: Card(
-                    color: const Color(0xffF0FFF0),
+                    color: const Color(0xffeeeeee),
                     elevation: 8,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.all(13.0),
                       child: Form(
                         key: _formKey,
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             SizedBox(
-                                height: 250,
-                                width: 250,
+                                height: 220,
+                                width: 220,
                                 child: Image.asset(
                                     'assets/images/contxt_logo.png')),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 10),
                             // Title
                             Text(
                               resetmail
@@ -208,7 +216,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 16),
                             if (isSignup && !resetmail)
                               TextFormField(
                                 decoration: const InputDecoration(
@@ -227,7 +235,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                                 },
                               ),
                             if (isSignup && !resetmail)
-                              const SizedBox(height: 16.0),
+                              const SizedBox(height: 14.0),
                             TextFormField(
                               decoration: const InputDecoration(
                                 labelText: 'Email',
@@ -249,7 +257,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                                 email = value;
                               },
                             ),
-                            if (!resetmail) const SizedBox(height: 16.0),
+                            if (!resetmail) const SizedBox(height: 14.0),
                             if (!resetmail)
                               TextFormField(
                                 decoration: const InputDecoration(
@@ -270,34 +278,46 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                                   password = value;
                                 },
                               ),
-                            const SizedBox(height: 16.0),
+                            const SizedBox(height: 10.0),
                             isloading
                                 ? const CircularProgressIndicator()
-                                : ElevatedButton(
-                                    onPressed: () {
-                                      if (_formKey.currentState!.validate()) {
-                                        _formKey.currentState!.save();
-                                        resetmail && !isSignup
-                                            ? _resetPassword()
-                                            : isSignup && !resetmail
-                                                ? signup()
-                                                : singin();
-                                      }
-                                    },
-                                    child: Text(resetmail
-                                        ? 'Reset password'
-                                        : isSignup
-                                            ? 'Sign Up'
-                                            : 'Sign In'),
+                                : Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceEvenly,
+                                    children: [
+                                      ElevatedButton(
+                                        style: ElevatedButton.styleFrom(
+                                            backgroundColor:
+                                                const Color(0xfff84b00),
+                                            foregroundColor: Colors.white),
+                                        onPressed: () {
+                                          if (_formKey.currentState!
+                                              .validate()) {
+                                            _formKey.currentState!.save();
+                                            resetmail && !isSignup
+                                                ? _resetPassword()
+                                                : isSignup && !resetmail
+                                                    ? signup()
+                                                    : singin();
+                                          }
+                                        },
+                                        child: Text(resetmail
+                                            ? 'Reset password'
+                                            : isSignup
+                                                ? 'Sign Up'
+                                                : 'Sign In'),
+                                      ),
+                                      if (!resetmail)
+                                        TextButton(
+                                          style: ElevatedButton.styleFrom(
+                                              backgroundColor:
+                                                  const Color(0xfff84b00),
+                                              foregroundColor: Colors.white),
+                                          onPressed: _forgetPassword,
+                                          child: const Text('Forgot Password?'),
+                                        ),
+                                    ],
                                   ),
-                            const SizedBox(
-                              height: 16.0,
-                            ),
-                            if (!resetmail)
-                              TextButton(
-                                onPressed: _forgetPassword,
-                                child: const Text('Forgot Password?'),
-                              ),
                             if (!isloading)
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -313,9 +333,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                                     //   })
                                     // },
                                     child: Text(isSignup ? 'Signin' : 'Signup'),
-                                  )
+                                  ),
                                 ],
-                              )
+                              ),
+                            const SizedBox(
+                              height: 8,
+                            ),
+                            if (!resetmail)
+                              const Text('By signing up you\'re accepting our'),
+                            TextButton(
+                                onPressed: () {
+                                  Navigator.of(context).push(MaterialPageRoute(
+                                    builder: (context) =>
+                                        const TermsAndConditionsScreen(),
+                                  ));
+                                },
+                                child: const Text('Terms & Conditions'))
                           ],
                         ),
                       ),

@@ -7,6 +7,9 @@ class Contxtuser {
   final String userId;
   final String bio;
   final String profilePic;
+  final List collabs;
+  final List connects;
+  final List others;
   final int rank;
   final int streak;
   final String phoneNumber;
@@ -21,6 +24,9 @@ class Contxtuser {
     required this.streak,
     required this.phoneNumber,
     required this.bio,
+    required this.collabs,
+    required this.connects,
+    required this.others,
   });
 
   Map<String, dynamic> toJson() => {
@@ -32,7 +38,10 @@ class Contxtuser {
         'rank': rank,
         'streak': streak,
         'phoneNumber': phoneNumber,
-        'bio':bio,
+        'bio': bio,
+        'collabs': collabs,
+        'connects': connects,
+        'others': others,
       };
 
   static Contxtuser fromSnap(DocumentSnapshot snap) {
@@ -46,6 +55,9 @@ class Contxtuser {
       rank: snapshot['rank'],
       streak: snapshot['streak'],
       phoneNumber: snapshot['phoneNumber'],
+      collabs: List.from(snapshot['collabs']),
+      connects: List.from(snapshot['connects']),
+      others: List.from(snapshot['others']),
       bio: snapshot['bio'],
     );
   }
@@ -60,7 +72,10 @@ class Contxtuser {
       'rank': rank,
       'streak': streak,
       'phoneNumber': phoneNumber,
-      'bio':bio,
+      'bio': bio,
+      'collabs': collabs,
+      'connects': connects,
+      'others': others,
     };
   }
 
@@ -75,6 +90,9 @@ class Contxtuser {
       streak: map['streak'],
       phoneNumber: map['phoneNumber'],
       bio: map['bio'],
+      collabs: List.from(map['collabs']),
+      connects: List.from(map['connects']),
+      others: List.from(map['others']),
     );
   }
 }

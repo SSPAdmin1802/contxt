@@ -7,6 +7,7 @@ import 'package:contxt/screens/pple_perspective/pollscreen/createpollscreen.dart
 import 'package:contxt/screens/pple_perspective/pollscreen/polldetails.dart';
 import 'package:contxt/screens/pple_perspective/resourcing/create_resoure_chat.dart';
 import 'package:contxt/screens/pple_perspective/resourcing/resource_chat_screen.dart';
+import 'package:contxt/widgets/appbar.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,8 +35,12 @@ class _PeoplePerspectiveScreen extends ConsumerState<PeoplePerspectiveScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('People Perspective'),
+      appBar: const GradientAppBar(
+        colors: [
+          Color(0xffFFFFFF),
+          Color(0xff60696b),
+        ],
+        title: Text('People\'s Perspective'),
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -60,7 +65,7 @@ class _PeoplePerspectiveScreen extends ConsumerState<PeoplePerspectiveScreen> {
                         _firestore.collection(_collectionName).snapshots();
                   });
                 },
-                child: const Text('People Groups'),
+                child: const Text('People\'s Groups'),
               ),
               ElevatedButton(
                 onPressed: () {
@@ -315,7 +320,8 @@ class _PeoplePerspectiveScreen extends ConsumerState<PeoplePerspectiveScreen> {
               style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color.fromARGB(230, 237, 148, 115) // Dark brown for the title
+                  color: Color.fromARGB(
+                      230, 237, 148, 115) // Dark brown for the title
                   ),
             ),
             subtitle: Column(
@@ -330,7 +336,8 @@ class _PeoplePerspectiveScreen extends ConsumerState<PeoplePerspectiveScreen> {
                 Text(
                   'Created by: ${groupData['createdBy']}',
                   style: const TextStyle(
-                      color: Color.fromARGB(255, 33, 33, 36) // Gray for the subtitle
+                      color: Color.fromARGB(
+                          255, 33, 33, 36) // Gray for the subtitle
                       ),
                 ),
                 // Text(

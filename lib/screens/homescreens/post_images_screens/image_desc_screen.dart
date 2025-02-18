@@ -43,9 +43,9 @@ class _FullScreenImageState extends ConsumerState<FullScreenImage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Image'),
-      ),
+      // appBar: AppBar(
+      //   title: const Text('Image'),
+      // ),
       backgroundColor: Colors.black,
       body: SafeArea(
         child: Stack(

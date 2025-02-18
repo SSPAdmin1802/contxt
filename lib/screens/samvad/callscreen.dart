@@ -1,25 +1,25 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:stream_video_flutter/stream_video_flutter.dart';
 
-class AudioRoomScreen extends StatefulWidget {
-  const AudioRoomScreen({
-    super.key,
-    required this.audioRoomCall,
-  });
-
+class AudioRoomCallScreen extends StatefulWidget {
   final Call audioRoomCall;
 
+  const AudioRoomCallScreen({super.key, required this.audioRoomCall});
+
   @override
-  State<AudioRoomScreen> createState() => _AudioRoomScreenState();
+  State<AudioRoomCallScreen> createState() => _AudioRoomCallScreenState();
 }
 
-class _AudioRoomScreenState extends State<AudioRoomScreen> {
+class _AudioRoomCallScreenState extends State<AudioRoomCallScreen>
+    with WidgetsBindingObserver {
   late CallState _callState;
-  var microphoneEnabled = false;
+  bool microphoneEnabled = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _callState = widget.audioRoomCall.state.value;
     widget.audioRoomCall.onPermissionRequest = (permissionRequest) {
       widget.audioRoomCall.grantPermissions(
@@ -30,20 +30,49 @@ class _AudioRoomScreenState extends State<AudioRoomScreen> {
   }
 
   @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    // Leave the call when the widget is disposed
+    _leaveCall();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.detached) {
+      // App is about to be terminated
+      // print('App is being detached!');
+      _leaveCall();
+    }
+  }
+
+  Future<void> _leaveCall() async {
+    try {
+      await widget.audioRoomCall.leave();
+      if (kDebugMode) {
+        print('Call left successfully.');
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error leaving call: $e');
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text('Audio Room: ${_callState.callId}'),
         leading: IconButton(
           onPressed: () async {
-            await widget.audioRoomCall.leave();
+            await _leaveCall();
             if (context.mounted) {
               Navigator.of(context).pop();
             }
           },
-          icon: const Icon(
-            Icons.close,
-          ),
+          icon: const Text('Leave call'),
         ),
       ),
       floatingActionButton: FloatingActionButton(

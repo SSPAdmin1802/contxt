@@ -67,11 +67,47 @@ class AuthRepository {
     auth.signOut();
   }
 
-  void signUpUser(BuildContext context, String emailAddress, String password,
+  void updateConcts(String otrusrId, String crusrId, bool update) {
+    update
+        ? firestore.collection('contxtusers').doc(otrusrId).update({
+            'connects': FieldValue.arrayUnion([crusrId])
+          })
+        : firestore.collection('contxtusers').doc(otrusrId).update({
+            'connects': FieldValue.arrayRemove([crusrId])
+          });
+  }
+
+  void updateCollabs(String otrusrId, String crusrId, bool update) {
+    update
+        ? firestore.collection('contxtusers').doc(otrusrId).update({
+            'collabs': FieldValue.arrayUnion([crusrId])
+          })
+        : firestore.collection('contxtusers').doc(otrusrId).update({
+            'collabs': FieldValue.arrayRemove([crusrId])
+          });
+  }
+
+  Future<bool> isUsernameUnique(String username) async {
+    try {
+      DocumentSnapshot document =
+          await firestore.collection('usernames').doc(username).get();
+      return !document.exists;
+    } catch (e) {
+      // Handle potential errors during database access
+      return false;
+    }
+  }
+
+  signUpUser(BuildContext context, String emailAddress, String userdataa,
       String userName) async {
     try {
+      if (!await isUsernameUnique(userName)) {
+        if (!context.mounted) return;
+        showSnackBar(context: context, content: 'Username already taken');
+        return 'usertaken';
+      }
       UserCredential snupres = await auth.createUserWithEmailAndPassword(
-          email: emailAddress, password: password);
+          email: emailAddress, password: userdataa);
 
       Contxtuser user = Contxtuser(
           emailId: emailAddress,
@@ -83,18 +119,38 @@ class AuthRepository {
           phoneNumber: '',
           rank: 0,
           bio: '',
+          collabs: [],
+          connects: [],
+          others: [],
           streak: 0);
 
       await firestore
           .collection('contxtusers')
           .doc(snupres.user!.uid)
           .set(user.toMap());
+      await firestore.collection('usernames').doc(userName).set({
+        'email': emailAddress,
+        'uid': snupres.user!.uid,
+        'data': namesearch(userdataa)
+      });
     } on FirebaseAuthException catch (err) {
       if (!context.mounted) return;
-      showSnackBar(context: context, content: err.message!);
+      if (err.code == ('email-already-in-use')) {
+        showSnackBar(context: context, content: err.message.toString());
+      } else if (err.code == ('invalid-email')) {
+        showSnackBar(context: context, content: 'Invalid Email Id');
+      } else {
+        showSnackBar(
+            context: context,
+            content: 'Process failed. Check your internet connection');
+      }
+      return 'Failure';
     } catch (e) {
       if (!context.mounted) return;
-      showSnackBar(context: context, content: e.toString());
+      showSnackBar(
+          context: context,
+          content: 'Process failed. Check your internet connection');
+      return 'Failure';
     }
   }
 
@@ -107,33 +163,74 @@ class AuthRepository {
           email: emailAddress, password: password);
       return "Success";
     } on FirebaseAuthException catch (err) {
-      return 'Failure: ${err.message} ';
+      if (err.code == ('invalid-credential')) {
+        return 'Failure: Invalid credential';
+      } else if (err.code == ('invalid-email')) {
+        return 'Failure: Invalid eamil address';
+      } else if (err.code == ('wrong-password')) {
+        return 'Failure: Invalid password';
+      } else {
+        return 'Failure: Please check the network connection and try again';
+      }
     } catch (e) {
-      return 'Failure: ${e.toString()} ';
+      return 'Failure: Please check the network connection and try again';
     }
   }
 
   Future<String> sendFeedback(String feedback) async {
     String res = '';
-    if (currentUser == null) {
+
+    try {
       final userdata = await getCurrentUserData();
-      try {
-        final feedbackdata = {
-          "feedback": feedback,
-          "senderId": userdata!.userId,
-          'senderName': userdata.usrName,
-          'sentOn': DateTime.now().toString(),
-        };
-        await firestore
-            .collection('FeedBack')
-            .doc(userdata.userId)
-            .set(feedbackdata);
-        res = 'Success';
-      } catch (err) {
-        res = err.toString();
+      final feedbackdata = {
+        "feedback": feedback,
+        "senderId": userdata!.userId,
+        'senderName': userdata.usrName,
+        'sentOn': DateTime.now().toString(),
+      };
+      await firestore
+          .collection('FeedBack')
+          .doc(userdata.userId)
+          .set(feedbackdata);
+      res = 'Success';
+    } catch (err) {
+      res = err.toString();
+    }
+
+    return res;
+  }
+
+  String namesearch(String inputString) {
+    String strfound = "";
+    int foundinx = 1;
+    int idxchar = 0;
+
+    for (int i = 0; i < inputString.length; i++) {
+      strfound += inputString[i];
+      idxchar++;
+
+      if (idxchar == 4) {
+        strfound += foundinx.toString();
+        foundinx++;
+        idxchar = 0;
       }
     }
-    return res;
+    // Add the last number if the string length is a multiple of 4
+    if (idxchar > 0) {
+      strfound += foundinx.toString();
+    }
+    String strplace = namemodify(strfound);
+    return strplace;
+  }
+
+  String namemodify(String inputString) {
+    String binaryString = "";
+    for (int i = 0; i < inputString.length; i++) {
+      int codeUnit = inputString.codeUnitAt(i);
+      String binaryChar = codeUnit.toRadixString(2).padLeft(8, '0');
+      binaryString += binaryChar;
+    }
+    return binaryString;
   }
 
   resetPassword(String emailId) async {

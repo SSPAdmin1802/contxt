@@ -8,6 +8,7 @@ import 'package:contxt/models/samvad.dart';
 import 'package:contxt/models/user_model.dart';
 import 'package:contxt/screens/chatscreens/chatscreen.dart';
 import 'package:contxt/screens/samvad/anamuser.dart';
+import 'package:contxt/widgets/appbar.dart';
 import 'package:contxt/widgets/usersearch_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -121,8 +122,12 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Convo'),
+      appBar: const GradientAppBar(
+        colors: [
+          Color(0xffFFFFFF),
+          Color(0xffb7c4c7),
+        ],
+        title: Text('Convo'),
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -146,8 +151,15 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
               return const Center(child: CircularProgressIndicator());
             }
 
-            final user1Chats = user1Snapshot.data!.docs.map((doc) {
-              return ChatsListModel.fromMap(doc.data() as Map<String, dynamic>);
+            final user1Chats = user1Snapshot.data!.docs.where((doc) {
+              final data = doc.data() as Map<String, dynamic>;
+              // Check if reportedBy is null or equal to currentUserId
+              return (data['reportedBy'] == '' ||
+                  data['reportedBy'] == currentUserId);
+            }).map((doc) {
+              // Now we can safely map to ChatsListModel
+              final data = doc.data() as Map<String, dynamic>;
+              return ChatsListModel.fromMap(data);
             }).toList();
 
             return StreamBuilder<QuerySnapshot>(
@@ -161,9 +173,15 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                final user2Chats = user2Snapshot.data!.docs.map((doc) {
-                  return ChatsListModel.fromMap(
-                      doc.data() as Map<String, dynamic>);
+                final user2Chats = user2Snapshot.data!.docs.where((doc) {
+                  final data = doc.data() as Map<String, dynamic>;
+                  // Check if reportedBy is null or equal to currentUserId
+                  return (data['reportedBy'] == '' ||
+                      data['reportedBy'] == currentUserId);
+                }).map((doc) {
+                  // Now we can safely map to ChatsListModel
+                  final data = doc.data() as Map<String, dynamic>;
+                  return ChatsListModel.fromMap(data);
                 }).toList();
 
                 // Combine the results
@@ -193,17 +211,24 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
                         chat.isAnonymus && chat.anonymusFor == userData!.userId
                             ? true
                             : false;
+                    final String isothrimg = otheruserarray == 'user1'
+                        ? chat.user2[2]
+                        : chat.user1[2];
 
                     return Column(
                       children: [
                         ListTile(
                           leading: CircleAvatar(
-                            backgroundImage: ishiidden
+                            backgroundImage: (ishiidden ||
+                                    isothrimg.isEmpty ||
+                                    isothrimg == '')
                                 ? const AssetImage(
                                     'assets/images/sampleprof.jpeg')
-                                : NetworkImage(otheruserarray == 'user1'
-                                    ? chat.user1[2]
-                                    : chat.user2[2]),
+                                : NetworkImage(isothrimg
+                                    // otheruserarray == 'user1'
+                                    // ? chat.user1[2]
+                                    // : chat.user2[2]
+                                    ),
                           ),
                           title: ishiidden
                               ? const Text(
@@ -241,6 +266,7 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
                                       ishiidden ? "Anonymus User" : otherUser,
                                   senderId: currentUserId,
                                   receiverId: otherUserId,
+                                  reporteBy: chat.reportedBy,
                                 ),
                               ),
                             );

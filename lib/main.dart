@@ -1,4 +1,5 @@
 import 'package:contxt/commonutilities.dart';
+import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:contxt/screens/mainlayout.dart';
 import 'package:contxt/screens/authscreen/sign_in_up.dart';
 import 'package:contxt/firebase_options.dart';
@@ -14,8 +15,41 @@ void main() async {
   runApp(const ProviderScope(child: MyApp()));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
+
+  @override
+  ConsumerState<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.detached) {
+      // App is about to be terminated
+      _onAppExit();
+    }
+  }
+
+  void _onAppExit() {
+    // Your code to be executed on app exit
+    // print('Executing onAppExit function...');
+    // Example: Save some data
+    // ...
+  }
 
   // This widget is the root of your application.
   @override
@@ -34,6 +68,7 @@ class MyApp extends StatelessWidget {
             if (snapshot.connectionState == ConnectionState.active) {
               // Checking if the snapshot has any data or not
               if (snapshot.hasData) {
+                ref.read(authRepositoryProvider).setCurUser;
                 // if snapshot has data which means user is logged in then we check the width of screen and accordingly display the screen layout
                 return const MainLayout();
               } else if (snapshot.hasError) {

@@ -71,6 +71,46 @@ class VideoRepository {
     }
     return res;
   }
+
+  Future<List<String>> getaudioLists(
+      String collectionName, List<String> documentIds, String fieldName) async {
+    List<String> stringValues = [];
+
+    try {
+      // Create a batch to get multiple documents at once
+      WriteBatch batch = firestore.batch();
+
+      // Create a list of document references
+      List<DocumentReference> docRefs = documentIds
+          .map((docId) => firestore.collection(collectionName).doc(docId))
+          .toList();
+
+      // Get all documents in a single operation
+      List<DocumentSnapshot> docSnapshots =
+          await Future.wait(docRefs.map((docRef) => docRef.get()));
+      int indx = 0;
+      // Iterate through the documents and extract the string field value
+      for (DocumentSnapshot docSnapshot in docSnapshots) { 
+        if (docSnapshot.exists) {
+          Map<String, dynamic> data =
+              docSnapshot.data() as Map<String, dynamic>;
+          if (data.containsKey(fieldName) && data[fieldName] is String) {
+            final tempDir = Directory.systemTemp;
+            final tempFile = '${tempDir.path}/audiofile${indx.toString()}.mp3';
+            await ref
+                .read(imageRepositoryProvider)
+                .binaryStringToAudioFile(data[fieldName] as String, tempFile);
+            stringValues.add(tempFile);
+          }
+          indx++;
+        }
+      }
+    } catch (e) {
+      return [];
+    }
+
+    return stringValues;
+  }
 }
 
 final audioFilesProvider = StreamProvider<List<AdoPostModel>>((ref) {

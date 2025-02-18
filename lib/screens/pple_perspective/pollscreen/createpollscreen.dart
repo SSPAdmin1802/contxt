@@ -29,6 +29,18 @@ class _CreatePollScreenState extends ConsumerState<CreatePollScreen> {
           context: context, content: "Title and Description is necessory");
       return;
     }
+    if (_descriptionController.text.trim().length > 150) {
+      showSnackBar(
+          context: context,
+          content: "Description should be less than 100 characters.");
+      return;
+    }
+    if (_titleController.text.trim().length > 50) {
+      showSnackBar(
+          context: context,
+          content: "Title should be less than 50 characters.");
+      return;
+    }
     final String res = await ref
         .read(pplprespectiveRepositoryProvider)
         .createPoll(_pollItems, _titleController.text,

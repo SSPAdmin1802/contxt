@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:contxt/commonutilities.dart';
 import 'package:contxt/controllers/trendtalks/trendtalk_provider.dart';
 import 'package:contxt/models/trendtalk_chat_model.dart';
+import 'package:contxt/widgets/appbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -48,7 +49,11 @@ class _TTChatScreenState extends ConsumerState<TTChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientAppBar(
+        colors: const [
+          Color(0xffFFFFFF),
+          Color(0xff60696b),
+        ],
         title: Text(
           'Trend Talks: $ttName',
           style: TextStyle(
@@ -141,6 +146,7 @@ class _TTChatScreenState extends ConsumerState<TTChatScreen> {
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   Expanded(
                     child: TextField(
@@ -157,7 +163,7 @@ class _TTChatScreenState extends ConsumerState<TTChatScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.send),
+                    icon: const Icon(Icons.send,size: 40,),
                     onPressed: _sendMessage,
                   ),
                 ],

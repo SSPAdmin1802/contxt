@@ -8,7 +8,7 @@ import 'package:contxt/widgets/video_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
+// import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart'; // For file selection
 import 'package:mime/mime.dart';
@@ -43,7 +43,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   // String? _selectedKeyboardType = 'normal';
   File? _selectedFile;
   bool _showDescription = false;
-  bool _showKeyboardOptions = false;
+  // bool _showKeyboardOptions = false;
   AudioPlayer? _audioPlayer;
 
   @override
@@ -81,31 +81,52 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 
   Future<void> _pickFile() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['jpg', 'mp3', 'mp4', 'png', 'pdf', 'jpeg']);
+    FilePickerResult? result = await FilePicker.platform
+        .pickFiles(type: FileType.custom, allowedExtensions: [
+      'jpg',
+      'jpeg',
+      'png', // Images
+      'mp3',
+      'wav',
+      'ogg', // Audio
+      'mp4',
+      'webm', // Video
+      'pdf',
+      'doc',
+      'docx',
+      'txt',
+      'csv',
+    ]);
     if (result != null) {
-      setState(() {
-        _selectedFile = File(result.files.single.path!);
-      });
+      PlatformFile file = result.files[0];
+      if (file.size <= 100 * 1024 * 1024) {
+        // 100 MB in bytes
+        setState(() {
+          _selectedFile = File(file.path!);
+        });
+      } else {
+        if (!mounted) return;
+        showSnackBar(
+            context: context, content: 'File size exceeds 100MB limit');
+      }
     }
   }
 
-  Future<void> _pickImage() async {
-    final pickedFile =
-        await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      setState(() {
-        _selectedFile = File(pickedFile.path);
-      });
-    }
-  }
+  // Future<void> _pickImage() async {
+  //   final pickedFile =
+  //       await ImagePicker().pickImage(source: ImageSource.gallery);
+  //   if (pickedFile != null) {
+  //     setState(() {
+  //       _selectedFile = File(pickedFile.path);
+  //     });
+  //   }
+  // }
 
-  void _toggleKeyboardOptions() {
-    setState(() {
-      _showKeyboardOptions = !_showKeyboardOptions;
-    });
-  }
+  // void _toggleKeyboardOptions() {
+  //   setState(() {
+  //     _showKeyboardOptions = !_showKeyboardOptions;
+  //   });
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -255,50 +276,51 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               ),
               ),
             // ... (Message input area) ...
-            if (_showKeyboardOptions) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.emoji_emotions),
-                    onPressed: () {
-                      // Open emoji keyboard
-                    },
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.attach_file),
-                    onPressed: _pickFile,
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.image),
-                    onPressed: _pickImage,
-                  ),
-                  AudioRecorderWidget(
-                    onRecordingComplete: (File? recordedFile) {
-                      if (recordedFile != null) {
-                        // Handle the recorded file (e.g., upload, play, or display)
-                        _selectedFile = recordedFile;
-                      } else {
-                        // Handle the case where recording failed
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Recording failed')),
-                        );
-                      }
-                    },
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.gif),
-                    onPressed: () {
-                      // Open GIF keyboard
-                    },
-                  ),
-                ],
-              ),
-            ],
+            // if (_showKeyboardOptions) ...[
+            //   Row(
+            //     mainAxisAlignment: MainAxisAlignment.spaceAround,
+            //     children: [
+            //       IconButton(
+            //         icon: const Icon(Icons.emoji_emotions),
+            //         onPressed: () {
+            //           // Open emoji keyboard
+            //         },
+            //       ),
+            //       IconButton(
+            //         icon: const Icon(Icons.attach_file),
+            //         onPressed: _pickFile,
+            //       ),
+            //       IconButton(
+            //         icon: const Icon(Icons.image),
+            //         onPressed: _pickImage,
+            //       ),
+            //       AudioRecorderWidget(
+            //         onRecordingComplete: (File? recordedFile) {
+            //           if (recordedFile != null) {
+            //             // Handle the recorded file (e.g., upload, play, or display)
+            //             _selectedFile = recordedFile;
+            //           } else {
+            //             // Handle the case where recording failed
+            //             ScaffoldMessenger.of(context).showSnackBar(
+            //               const SnackBar(content: Text('Recording failed')),
+            //             );
+            //           }
+            //         },
+            //       ),
+            //       IconButton(
+            //         icon: const Icon(Icons.gif),
+            //         onPressed: () {
+            //           // Open GIF keyboard
+            //         },
+            //       ),
+            //     ],
+            //   ),
+            // ],
 
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   Expanded(
                     child: TextField(
@@ -312,15 +334,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.send),
+                    icon: const Icon(
+                      Icons.send,
+                      size: 40,
+                    ),
                     onPressed: _sendMessage,
                   ),
                   IconButton(
-                    icon: _showKeyboardOptions
-                        ? const Icon(Icons.keyboard_arrow_down)
-                        : const Icon(Icons.keyboard_arrow_up),
-                    onPressed: _toggleKeyboardOptions,
+                    icon: const Icon(
+                      Icons.file_copy_outlined,
+                      size: 40,
+                    ),
+                    onPressed: _pickFile,
                   ),
+                  // IconButton(
+                  //   icon: _showKeyboardOptions
+                  //       ? const Icon(Icons.keyboard_arrow_down)
+                  //       : const Icon(Icons.keyboard_arrow_up),
+                  //   onPressed: _toggleKeyboardOptions,
+                  // ),
                 ],
               ),
             ),

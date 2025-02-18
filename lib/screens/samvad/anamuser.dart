@@ -54,7 +54,7 @@ class _AnamuserState extends ConsumerState<Anamuser> {
     );
   }
 
-  void sendMessage(String userId, String message) {
+  sendMessage(String userId, String message) {
     if (message.isNotEmpty) {
       Map<String, dynamic> chat = {
         'chatSentOn': DateTime.now(),
@@ -154,13 +154,15 @@ class _AnamuserState extends ConsumerState<Anamuser> {
     final result = await call.getOrCreate(); // Call object is created
 
     if (result.isSuccess) {
+      await sendMessage(widget.userId,
+          'I have entered the audio room. Click call buton to join me.');
       await call.join(); // Our local app user can join and receive events
       await call
           .goLive(); // Allow others to see and join the call (exit backstage mode)
       if (mounted) {
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) => AudioRoomScreen(
+            builder: (context) => AudioRoomCallScreen(
               audioRoomCall: call,
             ),
           ),
@@ -190,29 +192,42 @@ class _AnamuserState extends ConsumerState<Anamuser> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Anam'),
+        leading: null,
+        title: const Text(
+          'Anam',
+          style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+        ),
         actions: [
+          // IconButton(
+          //   icon: const Icon(Icons.video_call),
+          //   onPressed: () {},
+          // ),
           IconButton(
-            icon: const Icon(Icons.video_call),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.call),
+            icon: const Icon(
+              Icons.call,
+              size: 30,
+            ),
             onPressed: () => _createAudioRoom(),
           ),
           IconButton(
-            icon: const Icon(Icons.exit_to_app),
+            icon: const Icon(
+              Icons.replay_outlined,
+              size: 30,
+            ),
             onPressed: () async {
-              exitAnam(
+              refreshanam(
                   usrId == '' ? widget.userId : usrId,
                   patnrId == '' ? widget.chatPartnerId : patnrId,
                   chtid == '' ? widget.chatId : chtid);
             },
           ),
-          IconButton(
-            icon: const Icon(Icons.replay_outlined),
+          TextButton(
+            child: const Text(
+              'Exit',
+              style: TextStyle(fontSize: 25),
+            ),
             onPressed: () async {
-              refreshanam(
+              exitAnam(
                   usrId == '' ? widget.userId : usrId,
                   patnrId == '' ? widget.chatPartnerId : patnrId,
                   chtid == '' ? widget.chatId : chtid);
@@ -222,7 +237,7 @@ class _AnamuserState extends ConsumerState<Anamuser> {
       ),
       body: Column(
         children: [
-          if (isloading) const CircularProgressIndicator(),
+          if (isloading) const Center(child: CircularProgressIndicator()),
           if (!isloading)
             Expanded(
               child: StreamBuilder<QuerySnapshot>(
@@ -257,25 +272,32 @@ class _AnamuserState extends ConsumerState<Anamuser> {
               ),
             ),
           const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _controller,
-                  decoration: const InputDecoration(
-                    hintText: 'Type a message...',
-                    border: OutlineInputBorder(),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _controller,
+                    decoration: const InputDecoration(
+                      hintText: 'Type a message...',
+                      border: OutlineInputBorder(),
+                    ),
                   ),
                 ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.send),
-                onPressed: () {
-                  sendMessage(widget.userId, _controller.text);
-                  _controller.clear();
-                },
-              ),
-            ],
+                IconButton(
+                  icon: const Icon(
+                    Icons.send,
+                    size: 40,
+                  ),
+                  onPressed: () {
+                    sendMessage(widget.userId, _controller.text);
+                    _controller.clear();
+                  },
+                ),
+              ],
+            ),
           )
         ],
       ),

@@ -109,7 +109,25 @@ class ChatRepository {
     }
   }
 
-  void fetchchatdetails(context,ref, user1) async {
+  reportuser(String chatId, String reporter, bool report) async {
+    try {
+      if (report) {
+        await firestore
+            .collection('Chat_Messages')
+            .doc(chatId)
+            .update({'reportedBy': reporter});
+      } else {
+        await firestore
+            .collection('Chat_Messages')
+            .doc(chatId)
+            .update({'reportedBy': ''});
+      }
+    } catch (err) {
+      return 'Failure: ${err.toString()}';
+    }
+  }
+
+  void fetchchatdetails(context, ref, user1) async {
     final curusr = auth.currentUser!.uid;
     try {
       bool? chatanonymus = await showDialog(
@@ -121,16 +139,23 @@ class ChatRepository {
       if (chatanonymus == null) return;
       List chats = [];
       if (chatanonymus) {
-        chats = await ref.read(chatRepositoryProvider).fetchUsrChats(user1, false, true);
+        chats = await ref
+            .read(chatRepositoryProvider)
+            .fetchUsrChats(user1, false, true);
       } else {
-        chats = await ref.read(chatRepositoryProvider).fetchUsrChats(user1, false, false);
+        chats = await ref
+            .read(chatRepositoryProvider)
+            .fetchUsrChats(user1, false, false);
       }
       if (!context.mounted) return;
-      if (chats.contains('Failure')) {
+      if (chats.contains('Failure') ||
+          (chats[0].reportedBy != '' && chats[0].reportedBy != curusr)) {
         showSnackBar(
             context: context, content: 'Failed to fetch data, try again later');
+        return;
       }
       if (chats.isNotEmpty) {
+        final String reportedby = chats[0].reportedBy;
         Navigator.of(context).push(
           MaterialPageRoute(
               builder: (context) => ChatScreen(
@@ -144,6 +169,7 @@ class ChatRepository {
                     // userName: post.uplodrId,///need to send the uploader name, uploader profurl
                     receiverId: user1,
                     senderId: curusr,
+                    reporteBy: reportedby,
                   )),
         );
       } else {
@@ -160,6 +186,7 @@ class ChatRepository {
                     sndrUsrName: chtdat.user1[1],
                     receiverId: user1,
                     senderId: curusr,
+                    reporteBy: chtdat.reportedBy,
                   )),
         );
       }
@@ -226,6 +253,7 @@ class ChatRepository {
         lastMsgSentOn: Timestamp.now(),
         anonymusFor: isanonymus ? anonymusFor : '',
         isAnonymus: isanonymus,
+        reportedBy: '',
       );
 
       firestore.collection('Chat_Messages').doc(chatid).set(chatdata.toJson());

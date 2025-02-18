@@ -1,15 +1,21 @@
 import 'dart:io';
-
 import 'package:audioplayers/audioplayers.dart';
+import 'package:contxt/commonutilities.dart';
 import 'package:contxt/controllers/auth/auth_controller.dart';
 import 'package:contxt/controllers/auth/auth_provider.dart';
+import 'package:contxt/controllers/posts/audiopost_provider.dart';
+import 'package:contxt/controllers/posts/imagepost_provider.dart';
 import 'package:contxt/models/user_model.dart';
+import 'package:contxt/screens/authscreen/term_cond.dart';
 import 'package:contxt/screens/profile_screens/edit_profile.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:contxt/widgets/appbar.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:video_player/video_player.dart';
+import '../../controllers/chatprovider.dart';
+import '../homescreens/post_images_screens/image_desc_screen.dart';
+import '../homescreens/post_videos_screens/video_desc_screen.dart';
 
 class UserProfileScreen extends ConsumerStatefulWidget {
   static const routeName = '/user-profile-screen';
@@ -27,12 +33,14 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
   String? edtdphno;
   bool _isLoading = true;
   final List<List<String>> _content = [];
-  late User? curusrid;
+  late Contxtuser? curusrid;
 
   Future<void> _fetchMediaUrls() async {
     try {
       final storage = FirebaseStorage.instance;
-      final mediaRefs = await storage.ref('Post/${curusrid!.uid}').listAll();
+      final mediaRefs = await storage
+          .ref('Post/${widget.srchUser ?? curusrid!.userId}')
+          .listAll();
 
       final images = <String>[];
       final videos = <String>[];
@@ -48,6 +56,18 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
           audios.add(url);
         }
       }
+      for (var audlist in curusrid!.posts) {
+        List<String> audStrs = [];
+        if (audlist.contains('aud_')) {
+          audStrs.add(audlist);
+        }
+        final List<String> adofiles = await ref
+            .read(audioRepositoryProvider)
+            .getaudioLists('Post_Audio', audStrs, 'adoData');
+
+        audios.addAll(adofiles);
+      }
+
       setState(() {
         _content.addAll([images, videos, audios]);
         _isLoading = false;
@@ -60,10 +80,48 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     }
   }
 
+  void _handleMenuItemSelected(
+      BuildContext context, String value, Contxtuser usrdata) async {
+    // Handle the selected menu item here
+    switch (value) {
+      case 'Edit profile':
+        final edtdval = await Navigator.pushNamed(
+            context, EditProfileScreen.routeName,
+            arguments: {
+              'name': usrdata.usrName,
+              'uid': usrdata.userId,
+              'bio': usrdata.bio,
+              'profilePic': usrdata.profilePic,
+              'phno': usrdata.phoneNumber,
+            });
+        if (edtdval != null && edtdval is Map) {
+          setState(() {
+            edtdName =
+                edtdval['username'] ?? ''; // Assuming 'username' is returned
+            edtdBio = edtdval['bio'] ?? ''; // Assuming 'bio' is returned
+            edtdphno = edtdval['phonenumber'] ??
+                ''; // Assuming 'phonenumber' is returned
+            edtdprofimg = edtdval['profimg']; // Assuming 'profimg' is returned
+          });
+        }
+
+        break;
+      case 'Logout':
+        {
+          ref.read(authRepositoryProvider).exitapp();
+        }
+        break;
+      case 'Terms & conditions':
+        Navigator.of(context).push(MaterialPageRoute(
+            builder: (context) => const TermsAndConditionsScreen()));
+        break;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    curusrid = ref.read(authRepositoryProvider).currentUser;
+    curusrid = ref.read(authRepositoryProvider).currentUserData;
     _fetchMediaUrls();
   }
 
@@ -75,240 +133,268 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
   @override
   Widget build(BuildContext context) {
     //   var user =
+
     //       widget.srchUser ?? ref.watch(authControllerProvider).getUserData();
     //   if (user == null) {
     //   return const Center(child: CircularProgressIndicator());
     // }
 
     final size = MediaQuery.of(context).size;
-    return FutureBuilder<Contxtuser?>(
-      future: widget.srchUser != null
-          ? Future.value(widget.srchUser)
-          : ref.watch(authControllerProvider).getUserData(),
-      builder: (context, usersnap) {
-        if (usersnap.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        } else if (usersnap.hasError) {
-          return Center(child: Text('Error: ${usersnap.error}'));
-        } else if (!usersnap.hasData || usersnap.data == null) {
-          return const Center(child: Text('User  not found'));
-        }
+    // return FutureBuilder<Contxtuser?>(
+    //   future: widget.srchUser != null
+    //       ? Future.value(widget.srchUser)
+    //       : Future.value(curusrid),
+    //   builder: (context, usersnap) {
+    //     if (usersnap.connectionState == ConnectionState.waiting) {
+    //       return const Center(child: CircularProgressIndicator());
+    //     } else if (usersnap.hasError) {
+    //       return Center(child: Text('Error: ${usersnap.error}'));
+    //     } else if (!usersnap.hasData || usersnap.data == null) {
+    //       return const Center(child: Text('User  not found'));
+    //     }
 
-        final user = usersnap.data!;
-        // print('user: $user');
-        return Scaffold(
-          appBar: AppBar(
-            title: const Text('User profile'),
-            actions: [
-              IconButton(
-                onPressed: () => {ref.read(authRepositoryProvider).exitapp()},
-                icon: const Icon(Icons.logout),
-              ),
-              IconButton(
-                onPressed: () async {
-                  final edtdval = await Navigator.pushNamed(
-                      context, EditProfileScreen.routeName,
-                      arguments: {
-                        'name': user.usrName,
-                        'uid': user.userId,
-                        'bio': user.bio,
-                        'profilePic': user.profilePic,
-                        'phno': user.phoneNumber,
-                      });
-                  if (edtdval != null && edtdval is Map) {
-                    setState(() {
-                      edtdName = edtdval['username'] ??
-                          ''; // Assuming 'username' is returned
-                      edtdBio =
-                          edtdval['bio'] ?? ''; // Assuming 'bio' is returned
-                      edtdphno = edtdval['phonenumber'] ??
-                          ''; // Assuming 'phonenumber' is returned
-                      edtdprofimg =
-                          edtdval['profimg']; // Assuming 'profimg' is returned
-                    });
-                  }
-                },
-                icon: const Icon(Icons.edit),
-              )
+    final user = widget.srchUser ?? curusrid;
+    // print('user: $user');
+    return Scaffold(
+      appBar: GradientAppBar(
+        colors: const [
+          Color(0xffFFFFFF),
+          Color(0xff71c3f7),
+        ],
+        title: Text(curusrid != null ? curusrid!.usrName : ""),
+        actions: [
+          if (widget.srchUser == null)
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.menu), // Menu icon
+              onSelected: (String value) {
+                // Handle menu item selection
+                _handleMenuItemSelected(context, value, user!);
+              },
+              itemBuilder: (BuildContext context) {
+                return <PopupMenuEntry<String>>[
+                  const PopupMenuItem<String>(
+                    value: 'Edit profile',
+                    child: Text('Edit profile'),
+                  ),
+                  const PopupMenuItem<String>(
+                    value: 'Logout',
+                    child: Text('Logout'),
+                  ),
+                  const PopupMenuItem<String>(
+                    value: 'Terms & conditions',
+                    child: Text('Terms & conditions'),
+                  ),
+                ];
+              },
+            ),
+        ],
+      ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xff71c3f7),
+              Color(0xff58a2e0),
+              Color(0xfff6f6f6),
             ],
           ),
-          body: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xff60696b),
-                  Color(0xffFFFFFF),
-                ],
-              ),
-            ),
-            child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints constraints) {
-                return SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints:
-                        BoxConstraints(minHeight: constraints.maxHeight),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
+        ),
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.all(16.0),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    _rankStreak('Rank', user.rank.toString()),
-                                    const SizedBox(height: 40),
-                                    _rankStreak(
-                                        'Streak', user.streak.toString()),
-                                    const SizedBox(height: 40),
-                                    _rankStreak(
-                                        'Posts', user.posts.length.toString()),
-                                  ],
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.all(10.0),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                if (user!.userId != curusrid!.userId)
+                                  _buildBox(
+                                    text: "Chat",
+                                    onTap: () {
+                                      ref
+                                          .read(chatRepositoryProvider)
+                                          .fetchchatdetails(
+                                              context, ref, user.userId);
+                                    },
+                                    tfcolor: true,
+                                  ),
+                                const SizedBox(
+                                  height: 50,
+                                ),
+                                if (user.userId != curusrid!.userId)
+                                  _buildBox(
+                                    text:
+                                        user.connects.contains(curusrid!.userId)
+                                            ? 'Connected'
+                                            : 'Connect',
+                                    onTap: () {
+                                      ref
+                                          .read(authRepositoryProvider)
+                                          .updateConcts(
+                                              user.userId,
+                                              curusrid!.userId,
+                                              user.connects
+                                                  .contains(curusrid!.userId));
+                                    },
+                                    tfcolor: user.connects
+                                        .contains(curusrid!.userId),
+                                  ),
+                                const SizedBox(
+                                  height: 50,
+                                ),
+                                if (user.userId != curusrid!.userId)
+                                  _buildBox(
+                                    text:
+                                        user.collabs.contains(curusrid!.userId)
+                                            ? 'Collabed'
+                                            : 'Collab',
+                                    onTap: () {
+                                      ref
+                                          .read(authRepositoryProvider)
+                                          .updateCollabs(
+                                              user.userId,
+                                              curusrid!.userId,
+                                              user.collabs
+                                                  .contains(curusrid!.userId));
+                                    },
+                                    tfcolor:
+                                        user.collabs.contains(curusrid!.userId),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Container(
+                          width: size.width * 0.6,
+                          height: size.height * 0.4,
+                          margin: const EdgeInsets.all(16.0),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.7),
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Colors.black26,
+                                blurRadius: 8.0,
+                                offset: Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Container(
+                                width: size.width * 0.58,
+                                height: size.width * 0.78,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.rectangle,
+                                  image: DecorationImage(
+                                    image: user.profilePic.isNotEmpty
+                                        ? NetworkImage(user.profilePic)
+                                        : edtdprofimg != null
+                                            ? FileImage(edtdprofimg!)
+                                            : const AssetImage(
+                                                'assets/images/sampleprof.jpeg'),
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
                               ),
-                            ),
-                            Container(
-                              width: size.width * 0.6,
-                              height: size.height * 0.4,
-                              margin: const EdgeInsets.all(16.0),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.7),
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Colors.black26,
-                                    blurRadius: 8.0,
-                                    offset: Offset(0, 4),
+                              Positioned(
+                                bottom: 10,
+                                child: Container(
+                                  color: Colors.white.withOpacity(0.7),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  child: Text(
+                                    edtdName != null ? edtdName! : user.usrName,
+                                    style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold),
                                   ),
-                                ],
-                              ),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Container(
-                                    width: size.width * 0.58,
-                                    height: size.width * 0.78,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.rectangle,
-                                      image: DecorationImage(
-                                        image: user.profilePic.isNotEmpty
-                                            ? NetworkImage(user.profilePic)
-                                            : edtdprofimg != null
-                                                ? FileImage(edtdprofimg!)
-                                                : const AssetImage(
-                                                    'assets/images/sampleprof.jpeg'),
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    bottom: 10,
-                                    child: Container(
-                                      color: Colors.white.withOpacity(0.7),
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 4),
-                                      child: Text(
-                                        edtdName != null
-                                            ? edtdName!
-                                            : user.usrName,
-                                        style: const TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: Text(
-                            edtdBio != null ? edtdBio! : user.bio,
-                            style: const TextStyle(
-                                fontSize: 16, fontStyle: FontStyle.italic),
-                            textAlign: TextAlign.justify,
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              _buildBox(
-                                text: "Connect",
-                                onTap: () {},
-                                color: const Color.fromARGB(144, 0, 0, 0),
-                              ),
-                              _buildBox(
-                                text: "Collab",
-                                onTap: () {},
-                                color: const Color.fromARGB(144, 0, 0, 0),
-                              ),
-                              _buildBox(
-                                text: "Chat",
-                                onTap: () {},
-                                color: const Color.fromARGB(144, 0, 0, 0),
+                                ),
                               ),
                             ],
-                          ),
-                        ),
-                        if (_content.isNotEmpty)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              if (_content[0].isNotEmpty)
-                                _buildButton('Images', 0),
-                              if (_content[1].isNotEmpty)
-                                _buildButton('Videos', 1),
-                              if (_content[2].isNotEmpty)
-                                _buildButton('Music', 2),
-                              // _buildButton(' Polls', 3),
-                            ],
-                          ),
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: SizedBox(
-                            height: 400,
-                            child: _isLoading
-                                ? const Center(
-                                    child: CircularProgressIndicator())
-                                : GridView.builder(
-                                    gridDelegate:
-                                        const SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 2,
-                                      childAspectRatio: 1,
-                                    ),
-                                    itemCount: _content[_selectedIndex].length,
-                                    itemBuilder: (context, index) {
-                                      return _buildMediaWidget(
-                                          _selectedIndex, index);
-                                    },
-                                  ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                );
-              },
-            ),
-          ),
-        );
-      },
+                    Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Text(
+                        edtdBio != null ? edtdBio! : user.bio,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontStyle: FontStyle.italic),
+                        textAlign: TextAlign.justify,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          _rankStreak('Rank', user.rank.toString()),
+                          const SizedBox(height: 40),
+                          _rankStreak('Streak', user.streak.toString()),
+                          const SizedBox(height: 40),
+                          _rankStreak('Posts', user.posts.length.toString()),
+                        ],
+                      ),
+                    ),
+                    if (_content.isNotEmpty)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          if (_content[0].isNotEmpty) _buildButton('Images', 0),
+                          if (_content[1].isNotEmpty) _buildButton('Videos', 1),
+                          if (_content[2].isNotEmpty) _buildButton('Music', 2),
+                          // _buildButton(' Polls', 3),
+                        ],
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: SizedBox(
+                        height: 400,
+                        child: _isLoading
+                            ? const Center(child: CircularProgressIndicator())
+                            : GridView.builder(
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  childAspectRatio: 1,
+                                ),
+                                itemCount: _content[_selectedIndex].length,
+                                itemBuilder: (context, index) {
+                                  return _buildMediaWidget(
+                                      _selectedIndex, index);
+                                },
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 
   Widget _buildBox(
       {required String text,
       required VoidCallback onTap,
-      required Color color}) {
+      required bool tfcolor}) {
     return GestureDetector(
       // Use GestureDetector for tap events
       onTap: onTap,
@@ -317,8 +403,9 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
         width: 100,
         padding: const EdgeInsets.all(5.0), // Add padding
         decoration: BoxDecoration(
+          color: tfcolor ? Colors.blue : const Color.fromARGB(0, 255, 255, 255),
           border: Border.all(
-            color: color,
+            color: tfcolor ? Colors.blue : Colors.black,
             width: 3.0, // Set border width here
           ),
           borderRadius: BorderRadius.circular(25), // Add border (optional)
@@ -328,7 +415,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
           child: Text(
             text,
             style: TextStyle(
-                color: color,
+                color: tfcolor ? Colors.white : Colors.black,
                 fontWeight: FontWeight.bold,
                 fontSize: 16), // Example text color
           ),
@@ -339,6 +426,15 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
 
   Widget _buildButton(String title, int index) {
     return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        foregroundColor: _selectedIndex == index
+            ? Colors.blue
+            : const Color.fromARGB(255, 255, 255, 255), // Text color
+        backgroundColor: _selectedIndex == index
+            ? Colors.white
+            : const Color.fromARGB(0, 255, 255, 255), // Background color
+        // You can add more styling here, like padding, shape, etc.
+      ),
       onPressed: () {
         setState(() {
           _selectedIndex = index;
@@ -363,17 +459,60 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     switch (selectedIndex) {
       case 0: // Images
         return Card(
-          child: Image.network(
-            _content[selectedIndex][index],
-            fit: BoxFit.cover,
-          ),
+          child: Stack(children: [
+            SizedBox(
+              width: MediaQuery.of(context).size.width,
+              height: MediaQuery.of(context).size.height,
+              child: Image.network(
+                _content[selectedIndex][index],
+                fit: BoxFit.cover,
+              ),
+            ),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              child: IconButton(
+                icon: const Icon(
+                  Icons.info_outline_rounded,
+                  size: 20,
+                  color: Color.fromARGB(255, 255, 255, 255),
+                ),
+                onPressed: () {
+                  setState(() async {
+                    dynamic postdet = await ref
+                        .read(imageRepositoryProvider)
+                        .getPostdetails(
+                            _content[selectedIndex][index]
+                                .split('%2F')
+                                .last
+                                .split('?')
+                                .first,
+                            'Post_Picture');
+                    if (!mounted) return;
+                    if (postdet != '') {
+                      Navigator.pushNamed(context, FullScreenImage.routeName,
+                          arguments: {'post': postdet});
+                    } else {
+                      showSnackBar(
+                          context: context, content: "Details not available.");
+                    }
+                  });
+                  // _controller.value.isPlaying ? _controller.play() : _controller.pause();
+                },
+              ),
+            ),
+          ]),
         );
       case 1: // Videos
         return Card(
+          color: const Color.fromARGB(0, 255, 255, 255),
           child: VideoPlayerWidget(videoUrl: _content[selectedIndex][index]),
         );
       case 2: // Music
-        return Card(
+        return Container(
+          width: MediaQuery.of(context).size.width,
+          height: MediaQuery.of(context).size.height,
+          color: const Color.fromARGB(0, 255, 255, 255),
           child: AudioPlayerWidget(audioUrl: _content[selectedIndex][index]),
         );
       case 3: // Polls
@@ -388,16 +527,16 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
   }
 }
 
-class VideoPlayerWidget extends StatefulWidget {
+class VideoPlayerWidget extends ConsumerStatefulWidget {
   final String videoUrl;
 
   const VideoPlayerWidget({super.key, required this.videoUrl});
 
   @override
-  State<VideoPlayerWidget> createState() => _VideoPlayerWidgetState();
+  ConsumerState<VideoPlayerWidget> createState() => _VideoPlayerWidgetState();
 }
 
-class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
+class _VideoPlayerWidgetState extends ConsumerState<VideoPlayerWidget> {
   late VideoPlayerController _controller;
 
   @override
@@ -417,7 +556,9 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+    BuildContext context,
+  ) {
     if (!_controller.value.isInitialized) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -435,7 +576,7 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             icon: Icon(
               _controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
               size: 50,
-              color: Colors.white,
+              color: const Color.fromARGB(0, 255, 255, 255),
             ),
             onPressed: () {
               setState(() {
@@ -443,6 +584,26 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                     ? _controller.pause()
                     : _controller.play();
               });
+              // _controller.value.isPlaying ? _controller.play() : _controller.pause();
+            },
+          ),
+        ),
+        Positioned(
+          bottom: 0,
+          left: 0,
+          child: IconButton(
+            icon: const Icon(
+              Icons.info_outline_rounded,
+              size: 20,
+              color: Color.fromARGB(255, 255, 255, 255),
+            ),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                    builder: (context) => VideoPlayerScreen(
+                          videoUrl: widget.videoUrl,
+                        )),
+              );
               // _controller.value.isPlaying ? _controller.play() : _controller.pause();
             },
           ),
@@ -489,21 +650,33 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        IconButton(
-          icon: Icon(_isPlaying ? Icons.pause : Icons.play_arrow),
-          onPressed: () async {
-            if (_isPlaying) {
-              await _audioPlayer.pause();
-            } else {
-              await _audioPlayer.play(UrlSource(widget.audioUrl));
-            }
-            setState(() {
-              _isPlaying = !_isPlaying;
-            });
-          },
-        ),
-        const SizedBox(height: 8),
-        const Text('Audio Player'),
+        Stack(children: [
+          Image.asset(
+            'assets/images/music_back_disc.png',
+          ),
+          Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              top: 0,
+              child: IconButton(
+                icon: Icon(
+                  _isPlaying ? Icons.pause : Icons.play_arrow,
+                  size: 40,
+                  color: Colors.red,
+                ),
+                onPressed: () async {
+                  if (_isPlaying) {
+                    await _audioPlayer.pause();
+                  } else {
+                    await _audioPlayer.play(UrlSource(widget.audioUrl));
+                  }
+                  setState(() {
+                    _isPlaying = !_isPlaying;
+                  });
+                },
+              )),
+        ])
       ],
     );
   }

@@ -7,7 +7,7 @@ import 'package:contxt/models/user_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeago/timeago.dart' as timeago;
-
+import 'package:uuid/uuid.dart';
 import '../../../commonutilities.dart';
 import '../../../constant_items.dart';
 import '../../../controllers/chatprovider.dart';
@@ -49,8 +49,9 @@ class _AudioCardState extends ConsumerState<AudioCard>
       duration: const Duration(seconds: 30), // Faster rotation
       vsync: this,
     )..repeat();
+    final id=const Uuid().v1();
     final tempDir = Directory.systemTemp;
-    final tempFile = '${tempDir.path}/audiofile.mp3';
+    final tempFile = '${tempDir.path}/${id}_audiofile.mp3';
     audiofile = await ref
         .read(imageRepositoryProvider)
         .binaryStringToAudioFile(widget.audioFile.adoData, tempFile);
@@ -60,7 +61,7 @@ class _AudioCardState extends ConsumerState<AudioCard>
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color.fromARGB(146, 255, 254, 254),
+      color: const Color.fromARGB(0, 255, 254, 254),
       child: Center(
         child: Stack(
           alignment: Alignment.center,
@@ -76,8 +77,8 @@ class _AudioCardState extends ConsumerState<AudioCard>
                           2 *
                           3.14159, // Full rotation
                   child: Container(
-                    width: MediaQuery.of(context).size.height,
-                    height: MediaQuery.of(context).size.width,
+                    width: MediaQuery.of(context).size.height * 0.9,
+                    height: MediaQuery.of(context).size.width * 0.9,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
                       image: DecorationImage(
@@ -93,7 +94,7 @@ class _AudioCardState extends ConsumerState<AudioCard>
             // Network image in the center
             Positioned(
               child: CircleAvatar(
-                radius: MediaQuery.of(context).size.width / 10,
+                radius: MediaQuery.of(context).size.width / 10.5,
                 backgroundImage: NetworkImage(
                   widget.audioFile.adoPostUrl,
                 ), // Replace with actual image URL
@@ -132,7 +133,7 @@ class _AudioCardState extends ConsumerState<AudioCard>
                 icon: const Icon(
                   Icons.info_outlined,
                   size: 30,
-                  color: Color.fromARGB(255, 44, 54, 103),
+                  color: Colors.white,
                 ),
                 onPressed: () async {
                   // Start the animation
