@@ -161,11 +161,22 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
           Color(0xffFFFFFF),
           Color(0xff71c3f7),
         ],
-        title: Text(curusrid != null ? curusrid!.usrName : ""),
+        title: Text(
+          user != null ? user.usrName : "",
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: Color.fromARGB(239, 234, 76, 9),
+          ),
+        ),
         actions: [
           if (widget.srchUser == null)
             PopupMenuButton<String>(
-              icon: const Icon(Icons.menu), // Menu icon
+              icon: const Icon(
+                Icons.menu,
+                size: 30,
+                color: Color.fromARGB(239, 234, 76, 9),
+              ), // Menu icon
               onSelected: (String value) {
                 // Handle menu item selection
                 _handleMenuItemSelected(context, value, user!);

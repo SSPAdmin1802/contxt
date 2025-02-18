@@ -52,14 +52,15 @@ class _TTChatScreenState extends ConsumerState<TTChatScreen> {
       appBar: GradientAppBar(
         colors: const [
           Color(0xffFFFFFF),
-          Color(0xff60696b),
+          Color(0xff71c3f7),
         ],
         title: Text(
           'Trend Talks: $ttName',
-          style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.blueGrey[700]),
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: Color.fromARGB(239, 234, 76, 9),
+          ),
         ),
       ),
       body: Container(
@@ -68,8 +69,9 @@ class _TTChatScreenState extends ConsumerState<TTChatScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xff60696b),
-              Color(0xffFFFFFF),
+              Color(0xff71c3f7),
+              Color(0xff58a2e0),
+              Color(0xfff6f6f6),
             ],
           ),
         ),
@@ -114,9 +116,9 @@ class _TTChatScreenState extends ConsumerState<TTChatScreen> {
                             vertical: 5, horizontal: 10),
                         color: isMe
                             ? const Color.fromARGB(228, 148, 190, 223)
-                            : const Color.fromARGB(219, 212, 203, 116),
+                            : const Color.fromARGB(131, 255, 222, 169),
                         child: Padding(
-                          padding: const EdgeInsets.all(5.0),
+                          padding: const EdgeInsets.all(10.0),
                           child: Column(
                             crossAxisAlignment: isMe
                                 ? CrossAxisAlignment.end
@@ -124,7 +126,9 @@ class _TTChatScreenState extends ConsumerState<TTChatScreen> {
                             children: [
                               Text(
                                 message.ttChatMsg,
-                                style: const TextStyle(fontSize: 16),
+                                style: const TextStyle(
+                                    fontSize: 20,
+                                    color: Color.fromARGB(255, 0, 0, 0)),
                               ),
                               const SizedBox(height: 5),
                               Text(
@@ -132,7 +136,8 @@ class _TTChatScreenState extends ConsumerState<TTChatScreen> {
                                     .ttChatSntAt
                                     .toString())), // Displaying the timestamp
                                 style: const TextStyle(
-                                    fontSize: 10, color: Colors.black54),
+                                    fontSize: 12,
+                                    color: Color.fromARGB(255, 0, 0, 0)),
                               ),
                             ],
                           ),
@@ -163,7 +168,10 @@ class _TTChatScreenState extends ConsumerState<TTChatScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.send,size: 40,),
+                    icon: const Icon(
+                      Icons.send,
+                      size: 40,
+                    ),
                     onPressed: _sendMessage,
                   ),
                 ],

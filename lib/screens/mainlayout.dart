@@ -44,13 +44,14 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration:const BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-               Color(0xff60696b),
-              Color(0xffFFFFFF),
+              Color(0xff71c3f7),
+              Color(0xff58a2e0),
+              Color(0xfff6f6f6),
             ],
           ),
         ),
@@ -61,43 +62,47 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
           children: layoutScreens,
         ),
       ),
-      bottomNavigationBar: CupertinoTabBar(items: <BottomNavigationBarItem>[
-        BottomNavigationBarItem(
-          icon: Icon(
-            Icons.assignment_outlined,
-            color: (_page == 0) ? Colors.black : Colors.blueGrey,
+      bottomNavigationBar: CupertinoTabBar(
+        items: <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Icon(
+              Icons.assignment_outlined,
+              color: (_page == 0) ? const Color(0xff71c3f7) : Colors.blueGrey,
+            ),
+            label: '',
           ),
-          label: '',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(
-            Icons.connect_without_contact,
-            color: (_page == 1) ? Colors.black : Colors.blueGrey,
+          BottomNavigationBarItem(
+            icon: Icon(
+              Icons.connect_without_contact,
+              color: (_page == 1) ? const Color(0xff71c3f7) : Colors.blueGrey,
+            ),
+            label: '',
           ),
-          label: '',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(
-            Icons.home,
-            color: (_page == 2) ? Colors.black : Colors.blueGrey,
+          BottomNavigationBarItem(
+            icon: Icon(
+              Icons.home,
+              color: (_page == 2) ? const Color(0xff71c3f7) : Colors.blueGrey,
+            ),
+            label: '',
           ),
-          label: '',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(
-            Icons.forum_sharp,
-            color: (_page == 3) ? Colors.black : Colors.blueGrey,
+          BottomNavigationBarItem(
+            icon: Icon(
+              Icons.forum_sharp,
+              color: (_page == 3) ? const Color(0xff71c3f7) : Colors.blueGrey,
+            ),
+            label: '',
           ),
-          label: '',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(
-            Icons.sensor_occupied_sharp,
-            color: (_page == 4) ? Colors.black : Colors.blueGrey,
-          ),
-          label: '',
-        )
-      ], onTap: navigationTapped),
+          BottomNavigationBarItem(
+            icon: Icon(
+              Icons.sensor_occupied_sharp,
+              color: (_page == 4) ? const Color(0xff71c3f7) : Colors.blueGrey,
+            ),
+            label: '',
+          )
+        ],
+        onTap: navigationTapped,
+        iconSize: 35,
+      ),
     );
   }
 }

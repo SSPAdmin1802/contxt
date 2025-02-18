@@ -38,9 +38,16 @@ class _PeoplePerspectiveScreen extends ConsumerState<PeoplePerspectiveScreen> {
       appBar: const GradientAppBar(
         colors: [
           Color(0xffFFFFFF),
-          Color(0xff60696b),
+          Color(0xff71c3f7),
         ],
-        title: Text('People\'s Perspective'),
+        title: Text(
+          'People\'s Perspective',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: Color.fromARGB(239, 234, 76, 9),
+          ),
+        ),
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -48,8 +55,9 @@ class _PeoplePerspectiveScreen extends ConsumerState<PeoplePerspectiveScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xff60696b),
-              Color(0xffFFFFFF),
+              Color(0xff71c3f7),
+              Color(0xff58a2e0),
+              Color(0xfff6f6f6),
             ],
           ),
         ),

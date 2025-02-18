@@ -125,9 +125,16 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
       appBar: const GradientAppBar(
         colors: [
           Color(0xffFFFFFF),
-          Color(0xffb7c4c7),
+          Color(0xff71c3f7),
         ],
-        title: Text('Convo'),
+        title: Text(
+          'Convo',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: Color.fromARGB(239, 234, 76, 9),
+          ),
+        ),
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -135,8 +142,9 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color.fromARGB(255, 184, 197, 200),
-              Color(0xffFFFFFF),
+              Color(0xff71c3f7),
+              Color(0xff58a2e0),
+              Color(0xfff6f6f6),
             ],
           ),
         ),
@@ -253,7 +261,9 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
                           subtitle: Text(
                             chat.lastmsg,
                             style: const TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.normal),
+                                color: Colors.black,
+                                fontSize: 16,
+                                fontWeight: FontWeight.normal),
                           ),
                           onTap: () {
                             Navigator.push(
@@ -275,7 +285,7 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
                         const Divider(
                           indent: 10,
                           endIndent: 10,
-                          color: Color.fromARGB(111, 242, 129, 121),
+                          color: Color.fromARGB(151, 255, 255, 255),
                           thickness: 3,
                         )
                       ],

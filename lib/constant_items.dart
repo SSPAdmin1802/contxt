@@ -14,6 +14,9 @@ List<Widget> layoutScreens = [
   const UserProfileScreen(),
 ];
 
+//  Color(0xff60696b),
+//               Color(0xffFFFFFF),
+
 Map reactions = {
   'Best': 'assets/icons/reaction_best.png',
   'Good': 'assets/icons/reaction_better.png',
