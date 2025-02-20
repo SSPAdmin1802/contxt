@@ -192,7 +192,7 @@ class _AnamuserState extends ConsumerState<Anamuser> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: null,
+        leading: const SizedBox(),
         title: const Text(
           'Anam',
           style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),

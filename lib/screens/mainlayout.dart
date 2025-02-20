@@ -4,6 +4,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../commonutilities.dart';
+
 class MainLayout extends ConsumerStatefulWidget {
   const MainLayout({super.key});
   @override
@@ -49,9 +51,8 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xff71c3f7),
-              Color(0xff58a2e0),
-              Color(0xfff6f6f6),
+              AppColors.back1,
+              AppColors.back2,
             ],
           ),
         ),

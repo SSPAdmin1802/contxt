@@ -27,6 +27,8 @@ class AppColors {
   static const Color darkGray = Color(0xFF252323);
   static const Color lightGray = Color(0xFFD9D9D9);
   static const Color mediumGray = Color(0xFF353535);
+  static const Color back1 = Color(0xfff9f7f3);
+  static const Color back2 = Color(0xfff9f7f3);
 }
 
 void showSnackBar({required BuildContext context, required String content}) {

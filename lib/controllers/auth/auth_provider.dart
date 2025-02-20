@@ -67,7 +67,7 @@ class AuthRepository {
     auth.signOut();
   }
 
-  void updateConcts(String otrusrId, String crusrId, bool update) {
+  updateConcts(String otrusrId, String crusrId, bool update) {
     update
         ? firestore.collection('contxtusers').doc(otrusrId).update({
             'connects': FieldValue.arrayUnion([crusrId])
@@ -77,7 +77,30 @@ class AuthRepository {
           });
   }
 
-  void updateCollabs(String otrusrId, String crusrId, bool update) {
+  Future<bool> ftchcolcon(String collconn, usrid, srchingid) async {
+    bool ispresent = false;
+    try {
+      DocumentSnapshot snapshot = await FirebaseFirestore.instance
+          .collection('contxtusers')
+          .doc(srchingid)
+          .get();
+      if (snapshot.exists) {
+        final data = snapshot.data() as Map<String, dynamic>;
+        if (data[collconn].contains(usrid)) {
+          ispresent = true;
+        } else {
+          ispresent = false;
+        }
+      } else {
+        ispresent = false;
+      }
+    } catch (err) {
+      ispresent = false;
+    }
+    return ispresent;
+  }
+
+  updateCollabs(String otrusrId, String crusrId, bool update) {
     update
         ? firestore.collection('contxtusers').doc(otrusrId).update({
             'collabs': FieldValue.arrayUnion([crusrId])
@@ -242,8 +265,8 @@ class AuthRepository {
     }
   }
 
-  Future<String> updateProfile(File? profileimage, String username, String bio,
-      String phno, String uid, Ref ref) async {
+  Future<String> updateProfile(
+      File? profileimage, String bio, String phno, String uid, Ref ref) async {
     String res = 'Failure';
     String photoUrl = '';
 
@@ -252,14 +275,19 @@ class AuthRepository {
         photoUrl =
             await storeFileToFirebase('UserProfilePic/$uid', profileimage);
       }
-      Map<String, dynamic> updatedData = {
-        'usrName': username,
-        'bio': bio,
-        'phoneNumber': phno,
-        'profilePic': photoUrl
-      };
+      // Map<String, dynamic> updatedData = {
+      //   'bio': bio,
+      //   'phoneNumber': phno,
+      //   'profilePic': photoUrl
+      // };
       CollectionReference contxtusers = firestore.collection('contxtusers');
-      await contxtusers.doc(uid).update(updatedData);
+      if (bio != '') await contxtusers.doc(uid).update({'bio': bio});
+      if (phno != '') await contxtusers.doc(uid).update({'phoneNumber': phno});
+      if (photoUrl != '') {
+        await contxtusers.doc(uid).update({'profilePic': photoUrl});
+      }
+
+      // await contxtusers.doc(uid).update(updatedData);
       res = 'Success';
     } on FirebaseAuthException catch (err) {
       res = err.message.toString();

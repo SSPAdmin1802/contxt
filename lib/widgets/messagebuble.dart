@@ -45,7 +45,7 @@ class MessageBubble extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.all(10.0),
+      padding: const EdgeInsets.all(5.0),
       child: Column(
         crossAxisAlignment:
             isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
@@ -53,23 +53,23 @@ class MessageBubble extends StatelessWidget {
           Text(
             sender,
             style: const TextStyle(
-              fontSize: 12.0,
+              fontSize: 14.0,
               color: Colors.black54,
             ),
           ),
           Material(
             borderRadius: isMe
                 ? const BorderRadius.only(
-                    topLeft: Radius.circular(30.0),
-                    bottomLeft: Radius.circular(30.0),
-                    bottomRight: Radius.circular(30.0))
+                    topLeft: Radius.circular(20.0),
+                    bottomLeft: Radius.circular(20.0),
+                    bottomRight: Radius.circular(20.0))
                 : const BorderRadius.only(
-                    topRight: Radius.circular(30.0),
-                    bottomLeft: Radius.circular(30.0),
-                    bottomRight: Radius.circular(30.0),
+                    topRight: Radius.circular(20.0),
+                    bottomLeft: Radius.circular(20.0),
+                    bottomRight: Radius.circular(20.0),
                   ),
             elevation: 5.0,
-            color: isMe ? Colors.blueAccent : Colors.grey[300],
+            color: isMe ? const Color.fromARGB(255, 232, 212, 192) : Colors.grey[300],
             child: Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 10.0, horizontal: 20.0),
@@ -78,9 +78,9 @@ class MessageBubble extends StatelessWidget {
                 children: [
                   Text(
                     text,
-                    style: TextStyle(
-                      fontSize: 15.0,
-                      color: isMe ? Colors.white : Colors.black,
+                    style:const TextStyle(
+                      fontSize: 18.0,
+                      color:  Colors.black,
                     ),
                   ),
                   if (fileUrl != null)

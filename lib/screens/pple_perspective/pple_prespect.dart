@@ -1,5 +1,6 @@
 import 'package:contxt/commonutilities.dart';
 import 'package:contxt/controllers/auth/auth_provider.dart';
+import 'package:contxt/controllers/pplprespective_controllers.dart';
 import 'package:contxt/models/user_model.dart';
 import 'package:contxt/screens/pple_perspective/pititions/createpetition.dart';
 import 'package:contxt/screens/pple_perspective/pititions/petitiondisplay.dart';
@@ -24,22 +25,26 @@ class _PeoplePerspectiveScreen extends ConsumerState<PeoplePerspectiveScreen> {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   // final _auth = FirebaseAuth.instance;
   String _collectionName = 'Resourcing_chats';
+  late Contxtuser? curUsr;
   late Stream<QuerySnapshot> _collectionStream;
+  DateTime today = DateTime.now();
 
   @override
   void initState() {
     super.initState();
     _collectionStream = _firestore.collection(_collectionName).snapshots();
+    initfun();
+  }
+
+  initfun() async {
+    curUsr = await ref.read(authRepositoryProvider).getCurrentUserData();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const GradientAppBar(
-        colors: [
-          Color(0xffFFFFFF),
-          Color(0xff71c3f7),
-        ],
+        colors: [AppColors.back1, AppColors.back2],
         title: Text(
           'People\'s Perspective',
           style: TextStyle(
@@ -55,9 +60,8 @@ class _PeoplePerspectiveScreen extends ConsumerState<PeoplePerspectiveScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xff71c3f7),
-              Color(0xff58a2e0),
-              Color(0xfff6f6f6),
+              Color(0xfff9f7f3),
+              Color(0xfff9f7f3),
             ],
           ),
         ),
@@ -66,31 +70,68 @@ class _PeoplePerspectiveScreen extends ConsumerState<PeoplePerspectiveScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               ElevatedButton(
+                style: ButtonStyle(
+                  backgroundColor: WidgetStateProperty.resolveWith<Color>(
+                      (states) => _collectionName == 'Resourcing_chats'
+                          ? Colors.grey
+                          : Colors.white),
+                  foregroundColor: WidgetStateProperty.resolveWith<Color>(
+                      (states) => _collectionName == 'Resourcing_chats'
+                          ? Colors.white
+                          : Colors.grey),
+                ),
                 onPressed: () {
                   setState(() {
                     _collectionName = 'Resourcing_chats';
-                    _collectionStream =
-                        _firestore.collection(_collectionName).snapshots();
+                    _collectionStream = _firestore
+                        .collection(_collectionName)
+                        .orderBy('createdAt', descending: true)
+                        .snapshots();
                   });
                 },
                 child: const Text('People\'s Groups'),
               ),
               ElevatedButton(
+                style: ButtonStyle(
+                  backgroundColor: WidgetStateProperty.resolveWith<Color>(
+                      (states) => _collectionName == 'petitions'
+                          ? Colors.grey
+                          : Colors.white),
+                  foregroundColor: WidgetStateProperty.resolveWith<Color>(
+                    (states) => _collectionName == 'petitions'
+                        ? Colors.white
+                        : Colors.grey,
+                  ),
+                ),
                 onPressed: () {
                   setState(() {
                     _collectionName = 'petitions';
-                    _collectionStream =
-                        _firestore.collection(_collectionName).snapshots();
+                    _collectionStream = _firestore
+                        .collection(_collectionName)
+                        .orderBy('createdon', descending: true)
+                        .snapshots();
                   });
                 },
                 child: const Text('Petitions'),
               ),
               ElevatedButton(
+                style: ButtonStyle(
+                  backgroundColor: WidgetStateProperty.resolveWith<Color>(
+                      (states) => _collectionName == 'Poll'
+                          ? Colors.grey
+                          : Colors.white),
+                  foregroundColor: WidgetStateProperty.resolveWith<Color>(
+                      (states) => _collectionName == 'Poll'
+                          ? Colors.white
+                          : Colors.grey),
+                ),
                 onPressed: () {
                   setState(() {
                     _collectionName = 'Poll';
-                    _collectionStream =
-                        _firestore.collection(_collectionName).snapshots();
+                    _collectionStream = _firestore
+                        .collection(_collectionName) // Filter first
+                        .orderBy('createdDate', descending: true) // Then order
+                        .snapshots();
                   });
                 },
                 child: const Text('Polls'),
@@ -163,10 +204,17 @@ class _PeoplePerspectiveScreen extends ConsumerState<PeoplePerspectiveScreen> {
 
         return GestureDetector(
           onTap: () {
+            if (curUsr == null) {
+              showSnackBar(
+                  context: context,
+                  content: 'Some error occurred, try again later');
+              return;
+            }
             Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (context) => PollDetailScreen(
+                  curusr: curUsr!,
                   pollId: poll.id, // Pass the document ID
                   pollData: pollData,
                 ),
@@ -234,7 +282,7 @@ class _PeoplePerspectiveScreen extends ConsumerState<PeoplePerspectiveScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Created By: ${pollData['createdBy'] ?? 'Unknown'}',
+                        'Created By: ${pollData['creatorName'] ?? 'Unknown'}',
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.grey[600],
@@ -366,20 +414,63 @@ class _PeoplePerspectiveScreen extends ConsumerState<PeoplePerspectiveScreen> {
                       context: context, content: 'somethin went wrong');
                 }
                 return;
-              } else if (context.mounted)
+              } else if (context.mounted) {
                 // Navigate to the chat screen
                 // ignore: curly_braces_in_flow_control_structures
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ChatScreen(
-                      groupId: groupId,
-                      groupName: groupData['resoucingName'],
-                      groupDescription: groupData['resoucingDescription'],
-                      userData: user,
+                if (groupData['members']
+                        .contains('${user.userId}__${user.usrName}') ||
+                    groupData['createdBy'] == user.usrName) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ChatScreen(
+                        grpdata: groupData,
+                        groupId: groupId,
+                        groupName: groupData['resoucingName'],
+                        groupDescription: groupData['resoucingDescription'],
+                        userData: user,
+                      ),
                     ),
-                  ),
-                );
+                  );
+                } else {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AlertDialog(
+                        title: const Text('Group Request'),
+                        content: SizedBox(
+                          height: 50, // Half the screen height
+                          width: MediaQuery.of(context).size.width,
+                          child: const Center(
+                            // Center the content vertically and horizontally
+                            child: Text(
+                                'You\'re not a member of this group, do you want to join this group?'),
+                          ),
+                        ),
+                        actions: <Widget>[
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop(); // Close the dialog
+                            },
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () async {
+                              await ref
+                                  .read(pplprespectiveRepositoryProvider)
+                                  .sndGrpJinReq(user, groupId, context);
+                              if (context.mounted) {
+                                Navigator.of(context).pop(); // Close the dialog
+                              }
+                            },
+                            child: const Text('Send request'),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                }
+              }
             },
           ),
         );

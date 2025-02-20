@@ -105,7 +105,7 @@ class _VideoCardState extends ConsumerState<VideoCard> {
     return _isLoading
         ? const Center(
             child: CircularProgressIndicator(
-              color: Colors.white,
+              color: Colors.red,
             ),
           )
         : Stack(

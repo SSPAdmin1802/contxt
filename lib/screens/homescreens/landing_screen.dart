@@ -111,8 +111,8 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
     return Scaffold(
       appBar: GradientAppBar(
         colors: const [
-          Color(0xffFFFFFF),
-          Color(0xff71c3f7),
+          AppColors.back1, AppColors.back2
+          // Color(0xff71c3f7),
         ],
         title: InkWell(
           onTap: () {
@@ -145,7 +145,7 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
                       width: 300,
                       child: Column(
                         children: [
-                          Text('Results will be displayed soon...'),
+                          Text('Results will be anounced soon...'),
                           Text(
                             'If you cant see the StarBoard try updating the app.',
                             style:

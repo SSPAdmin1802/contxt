@@ -45,13 +45,13 @@ class AuthController {
 
   updateProfile(
     File? profileimage,
-    String usrName,
+    // String usrName,
     String bio,
     String phno,
     String uid,
   ) async {
     String res = await authRepository.updateProfile(
-        profileimage, usrName, bio, phno, uid, ref);
+        profileimage, bio, phno, uid, ref);
     return res;
   }
 

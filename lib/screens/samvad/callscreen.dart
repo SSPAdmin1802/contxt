@@ -64,16 +64,19 @@ class _AudioRoomCallScreenState extends State<AudioRoomCallScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Audio Room: ${_callState.callId}'),
-        leading: IconButton(
-          onPressed: () async {
-            await _leaveCall();
-            if (context.mounted) {
-              Navigator.of(context).pop();
-            }
-          },
-          icon: const Text('Leave call'),
-        ),
+        title: const Text('Audio Room', style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
+        leading: const SizedBox(),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              await _leaveCall();
+              if (context.mounted) {
+                Navigator.of(context).pop();
+              }
+            },
+            child: const Text('Leave call', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         child: microphoneEnabled

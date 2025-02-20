@@ -4,6 +4,7 @@ class PollingModel {
   String desc;
   String title;
   String createdBy;
+  String creatorName;
   String createdDate;
   String status;
   String endDate;
@@ -17,6 +18,7 @@ class PollingModel {
     required this.createdDate,
     required this.status,
     required this.endDate,
+    required this.creatorName,
 
   });
 
@@ -29,6 +31,7 @@ class PollingModel {
       createdDate: json['createdDate'],
       status: json['status'],
       endDate: json['endDate'],
+      creatorName: json['creatorName'],
     );
   }
 
@@ -41,6 +44,7 @@ class PollingModel {
       'createdDate': createdDate,
       'status': status,
       'endDate': endDate,
+      'creatorName': creatorName,
     };
   }
 }

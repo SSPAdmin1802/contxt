@@ -29,17 +29,20 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
   int _selectedIndex = 0;
   File? edtdprofimg;
   String? edtdBio;
-  String? edtdName;
+  // String? edtdName;
   String? edtdphno;
   bool _isLoading = true;
   final List<List<String>> _content = [];
   late Contxtuser? curusrid;
+  bool flagconnects = false;
+  bool flagcollabs = false;
 
   Future<void> _fetchMediaUrls() async {
     try {
       final storage = FirebaseStorage.instance;
       final mediaRefs = await storage
-          .ref('Post/${widget.srchUser ?? curusrid!.userId}')
+          .ref(
+              'Post/${widget.srchUser == null ? curusrid!.userId : widget.srchUser!.userId}')
           .listAll();
 
       final images = <String>[];
@@ -96,12 +99,14 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
             });
         if (edtdval != null && edtdval is Map) {
           setState(() {
-            edtdName =
-                edtdval['username'] ?? ''; // Assuming 'username' is returned
-            edtdBio = edtdval['bio'] ?? ''; // Assuming 'bio' is returned
+            // edtdName =
+            //     edtdval['username'] ?? ''; // Assuming 'username' is returned
+            edtdBio =
+                edtdval['bio'] ?? usrdata.bio; // Assuming 'bio' is returned
             edtdphno = edtdval['phonenumber'] ??
-                ''; // Assuming 'phonenumber' is returned
-            edtdprofimg = edtdval['profimg']; // Assuming 'profimg' is returned
+                usrdata.phoneNumber; // Assuming 'phonenumber' is returned
+            edtdprofimg = edtdval['profimg'] ??
+                usrdata.profilePic; // Assuming 'profimg' is returned
           });
         }
 
@@ -154,12 +159,16 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     //     }
 
     final user = widget.srchUser ?? curusrid;
+    if (user != null) {
+      flagconnects = user.connects.contains(curusrid!.userId) ? true : false;
+      flagcollabs = user.collabs.contains(curusrid!.userId) ? true : false;
+    }
     // print('user: $user');
     return Scaffold(
       appBar: GradientAppBar(
         colors: const [
-          Color(0xffFFFFFF),
-          Color(0xff71c3f7),
+          AppColors.back1,
+          AppColors.back2,
         ],
         title: Text(
           user != null ? user.usrName : "",
@@ -206,9 +215,8 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xff71c3f7),
-              Color(0xff58a2e0),
-              Color(0xfff6f6f6),
+              AppColors.back1,
+              AppColors.back2,
             ],
           ),
         ),
@@ -245,41 +253,50 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                                 if (user.userId != curusrid!.userId)
                                   _buildBox(
                                     text:
-                                        user.connects.contains(curusrid!.userId)
-                                            ? 'Connected'
-                                            : 'Connect',
-                                    onTap: () {
-                                      ref
+                                        flagconnects ? 'Connected' : 'Connect',
+                                    onTap: () async {
+                                      await ref
                                           .read(authRepositoryProvider)
-                                          .updateConcts(
-                                              user.userId,
-                                              curusrid!.userId,
-                                              user.connects
-                                                  .contains(curusrid!.userId));
+                                          .updateConcts(user.userId,
+                                              curusrid!.userId, !flagconnects);
+                                       await ref
+                                          .read(authRepositoryProvider)
+                                          .ftchcolcon(
+                                            'connects',
+                                            curusrid!.userId,
+                                            user.userId,
+                                          );
+                                      setState(() {
+                                        user.connects.contains(curusrid!.userId)?
+                                        user.connects.remove(curusrid!.userId):user.connects.add(curusrid!.userId);
+                                      });
                                     },
-                                    tfcolor: user.connects
-                                        .contains(curusrid!.userId),
+                                    tfcolor: flagconnects,
                                   ),
                                 const SizedBox(
                                   height: 50,
                                 ),
                                 if (user.userId != curusrid!.userId)
                                   _buildBox(
-                                    text:
-                                        user.collabs.contains(curusrid!.userId)
-                                            ? 'Collabed'
-                                            : 'Collab',
-                                    onTap: () {
-                                      ref
+                                    text: flagcollabs ? 'Collabed' : 'Collab',
+                                    onTap: () async {
+                                      await ref
                                           .read(authRepositoryProvider)
-                                          .updateCollabs(
-                                              user.userId,
-                                              curusrid!.userId,
-                                              user.collabs
-                                                  .contains(curusrid!.userId));
+                                          .updateCollabs(user.userId,
+                                              curusrid!.userId, !flagcollabs);
+                                      await ref
+                                          .read(authRepositoryProvider)
+                                          .ftchcolcon(
+                                            'collabs',
+                                            curusrid!.userId,
+                                            user.userId,
+                                          );
+                                      setState(() {
+                                        user.collabs.contains(curusrid!.userId)?
+                                        user.collabs.remove(curusrid!.userId):user.collabs.add(curusrid!.userId);
+                                      });
                                     },
-                                    tfcolor:
-                                        user.collabs.contains(curusrid!.userId),
+                                    tfcolor: flagcollabs,
                                   ),
                               ],
                             ),
@@ -326,7 +343,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 8, vertical: 4),
                                   child: Text(
-                                    edtdName != null ? edtdName! : user.usrName,
+                                    user.usrName,
                                     style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold),
@@ -343,7 +360,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                       child: Text(
                         edtdBio != null ? edtdBio! : user.bio,
                         style: const TextStyle(
-                            color: Colors.white,
+                            color: AppColors.deepPurple,
                             fontSize: 16,
                             fontStyle: FontStyle.italic),
                         textAlign: TextAlign.justify,

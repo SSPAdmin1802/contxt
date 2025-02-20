@@ -15,6 +15,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../profile_screens/user_profile.dart';
+
 class SamvadListScreen extends ConsumerStatefulWidget {
   const SamvadListScreen({super.key});
 
@@ -37,6 +39,27 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _getCurrentUser();
+  }
+
+  Future<void> userprofileSearch() async {
+    final selectedUser = await showDialog<DocumentSnapshot>(
+      context: context,
+      builder: (BuildContext context) {
+        return const SearchUsersDialog();
+      },
+    );
+    if (selectedUser != null) {
+      if (!mounted) return;
+      final Contxtuser srchusr = Contxtuser.fromSnap(selectedUser);
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => UserProfileScreen(
+            srchUser: srchusr,
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _getCurrentUser() async {
@@ -122,12 +145,12 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
     }
 
     return Scaffold(
-      appBar: const GradientAppBar(
-        colors: [
-          Color(0xffFFFFFF),
-          Color(0xff71c3f7),
+      appBar: GradientAppBar(
+        colors: const [
+          AppColors.back1,
+          AppColors.back2,
         ],
-        title: Text(
+        title: const Text(
           'Convo',
           style: TextStyle(
             fontSize: 22,
@@ -135,6 +158,13 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
             color: Color.fromARGB(239, 234, 76, 9),
           ),
         ),
+        actions: [
+          IconButton(
+              onPressed: () {
+                userprofileSearch();
+              },
+              icon: const Icon(Icons.person_search_sharp))
+        ],
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -142,9 +172,8 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xff71c3f7),
-              Color(0xff58a2e0),
-              Color(0xfff6f6f6),
+              AppColors.back1,
+              AppColors.back2,
             ],
           ),
         ),
@@ -285,7 +314,7 @@ class _SamvadListScreenState extends ConsumerState<SamvadListScreen> {
                         const Divider(
                           indent: 10,
                           endIndent: 10,
-                          color: Color.fromARGB(151, 255, 255, 255),
+                          color: AppColors.pastelPurple,
                           thickness: 3,
                         )
                       ],

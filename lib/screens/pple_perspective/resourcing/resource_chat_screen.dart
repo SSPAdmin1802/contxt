@@ -8,24 +8,26 @@ import 'package:contxt/widgets/video_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-// import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:file_picker/file_picker.dart'; // For file selection
 import 'package:mime/mime.dart';
+import '../../../widgets/appbar.dart';
+import 'res_pplemang.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
+  final dynamic grpdata;
   final String groupId;
   final String groupName;
   final String groupDescription;
   final Contxtuser userData;
 
-  const ChatScreen({
-    super.key,
-    required this.groupId,
-    required this.groupName,
-    required this.groupDescription,
-    required this.userData,
-  });
+  const ChatScreen(
+      {super.key,
+      required this.groupId,
+      required this.groupName,
+      required this.groupDescription,
+      required this.userData,
+      required this.grpdata});
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -45,6 +47,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   bool _showDescription = false;
   // bool _showKeyboardOptions = false;
   AudioPlayer? _audioPlayer;
+  bool isloading = false;
 
   @override
   void dispose() {
@@ -56,6 +59,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _sendMessage() async {
     if (_messageController.text.isNotEmpty || _selectedFile != null) {
+      setState(() {
+        isloading = true;
+      });
       final String result = await ref
           .read(pplprespectiveRepositoryProvider)
           .sendResourcingMessages(_selectedFile, widget.groupId,
@@ -64,7 +70,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       if (result == 'Success') {
         _messageController.clear();
         setState(() {
-          _selectedFile = null; // Clear selected file after sending
+          _selectedFile = null;
+          isloading = false; // Clear selected file after sending
         });
 
         _scrollController.animateTo(
@@ -73,6 +80,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           curve: Curves.easeOut,
         );
       } else {
+        setState(() {
+          isloading = false;
+        });
         if (mounted) {
           showSnackBar(context: context, content: 'Something went wrong');
         }
@@ -131,8 +141,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: GradientAppBar(
+        colors: const [AppColors.back1, AppColors.back2],
         title: Text(widget.groupName),
+        actions: [
+          if (widget.grpdata['createdBy'] == widget.userData.usrName)
+            IconButton(
+                onPressed: () {
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (context) => GroupManagementScreen(
+                      grpdet: widget.grpdata,
+                      curusr: widget.userData,
+                    ),
+                  ));
+                },
+                icon: const Icon(Icons.people_alt))
+        ],
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -140,8 +164,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xff60696b),
-              Color(0xffFFFFFF),
+              Color(0xfff9f7f3),
+              Color(0xfff9f7f3),
             ],
           ),
         ),
@@ -212,7 +236,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Color.fromARGB(255, 255, 255, 255),
+                              Color(0xfff9f7f3),
                               Color.fromARGB(186, 225, 157, 157),
                             ],
                           ),
@@ -333,13 +357,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ),
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.send,
-                      size: 40,
+                  if (!isloading)
+                    IconButton(
+                      icon: const Icon(
+                        Icons.send,
+                        size: 40,
+                      ),
+                      onPressed: _sendMessage,
                     ),
-                    onPressed: _sendMessage,
-                  ),
+                  if (isloading)
+                    const SizedBox(
+                      width: 1,
+                    ),
+                  if (isloading)
+                    const CircularProgressIndicator(
+                      color: Color.fromARGB(255, 249, 90, 46),
+                    ),
                   IconButton(
                     icon: const Icon(
                       Icons.file_copy_outlined,

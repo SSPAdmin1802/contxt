@@ -65,7 +65,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
     String updres = await ref.read(authControllerProvider).updateProfile(
           proimg,
-          usrname,
+          // usrname,
           bioo,
           phno,
           user!.userId,
@@ -75,7 +75,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         return;
       }
       final edtdusr = {
-        'username': usrname,
+        // 'username': usrname,
         'bio': bioo,
         'phonenumber': phno,
         'profimg': proimg,
@@ -100,8 +100,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     return Scaffold(
       appBar: const GradientAppBar(
         colors: [
-          Color(0xff71c3f7),
-          Color(0xffFFFFFF),
+          AppColors.back1,
+          AppColors.back2,
         ],
         title: Text('Edit Profile'),
       ),
@@ -113,9 +113,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xffFFFFFF),
-              Color(0xff71c3f7),
-              Color(0xff58a2e0),
+              AppColors.back1,
+              AppColors.back2,
             ],
           ),
         ),
@@ -159,24 +158,24 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   const SizedBox(height: 20),
 
                   // Username Field
-                  TextFormField(
-                    decoration: const InputDecoration(
-                      labelText: 'Username',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your username';
-                      }
-                      return null;
-                    },
-                    onChanged: (value) {
-                      setState(() {
-                        username = value;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 20),
+                  // TextFormField(
+                  //   decoration: const InputDecoration(
+                  //     labelText: 'Username',
+                  //     border: OutlineInputBorder(),
+                  //   ),
+                  //   validator: (value) {
+                  //     if (value == null || value.isEmpty) {
+                  //       return 'Please enter your username';
+                  //     }
+                  //     return null;
+                  //   },
+                  //   onChanged: (value) {
+                  //     setState(() {
+                  //       username = value;
+                  //     });
+                  //   },
+                  // ),
+                  // const SizedBox(height: 20),
 
                   // Bio Field
                   TextFormField(

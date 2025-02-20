@@ -3,6 +3,8 @@ import 'package:contxt/screens/homescreens/post_videos_screens/videocardscreen.d
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../commonutilities.dart';
+
 class VideoListScreen extends ConsumerStatefulWidget {
   const VideoListScreen({super.key});
   @override
@@ -23,9 +25,9 @@ class _VideoListScreenState extends ConsumerState<VideoListScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xff71c3f7),
-              Color(0xff58a2e0),
-              Color(0xfff6f6f6),
+              // Color(0xff71c3f7),
+              // Color(0xff58a2e0),
+              AppColors.back1, AppColors.back2
             ],
           ),
         ),

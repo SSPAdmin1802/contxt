@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:contxt/commonutilities.dart';
 import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:contxt/models/petitions_models.dart';
 import 'package:contxt/models/pollmodel.dart';
@@ -8,6 +9,7 @@ import 'package:contxt/models/ppleresourcingmodel.dart';
 import 'package:contxt/models/user_model.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mime/mime.dart';
 import 'package:image/image.dart' as img;
@@ -32,7 +34,6 @@ class PplprespectiveRepository {
       required this.firestore,
       required this.firebaseStorage,
       required this.ref});
-
 
   Future<String> createpetition(mediaFiles, title, desc, petTpe) async {
     String res = '';
@@ -88,7 +89,8 @@ class PplprespectiveRepository {
     return res;
   }
 
-  Future<String> petSignorunsign(String petid, String type, bool exist,userId) async {
+  Future<String> petSignorunsign(
+      String petid, String type, bool exist, userId) async {
     String res = '';
     try {
       if (type == 'Sign') {
@@ -135,6 +137,10 @@ class PplprespectiveRepository {
   }
 
   Future<String> createPoll(pollItems, title, desc, enddate) async {
+    Contxtuser? curuser = ref.read(authRepositoryProvider).curruserdata;
+    if (curuser == null) {
+      return 'Failure: failed to connect to server please try later';
+    }
     String res = '';
     try {
       final List<dynamic> polldata = pollItems.map((item) {
@@ -153,14 +159,14 @@ class PplprespectiveRepository {
 
       // Create the main poll document
       final poll = PollingModel(
-        id: const Uuid().v4(),
-        createdBy: auth.currentUser!.uid,
-        title: title,
-        desc: desc,
-        createdDate: DateTime.now().toString(),
-        endDate: enddate.toString(),
-        status: 'Active',
-      );
+          id: const Uuid().v4(),
+          createdBy: auth.currentUser!.uid,
+          title: title,
+          desc: desc,
+          createdDate: DateTime.now().toString(),
+          endDate: enddate.toString(),
+          status: 'Active',
+          creatorName: curuser.usrName);
 
       // Add the main poll document to Firestore
       FirebaseFirestore.instance
@@ -225,6 +231,70 @@ class PplprespectiveRepository {
     }
   }
 
+  sndGrpJinReq(Contxtuser user, String grpId, BuildContext context) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('Resourcing_chats')
+          .doc(grpId)
+          .update({
+        'requests': FieldValue.arrayUnion(['${user.userId}__${user.usrName}']),
+      });
+      if (context.mounted) {
+        showSnackBar(context: context, content: "Request sent");
+      }
+    } catch (err) {
+      if (context.mounted) {
+        showSnackBar(context: context, content: "Request sending failed");
+      }
+    }
+  }
+
+  remfrmGrp(String userIdName, String grpId, BuildContext context) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('Resourcing_chats')
+          .doc(grpId)
+          .update({
+        'members': FieldValue.arrayRemove([userIdName]),
+      });
+      if (context.mounted) {
+        showSnackBar(context: context, content: "User Removed");
+      }
+      return 'Success';
+    } catch (err) {
+      if (context.mounted) {
+        showSnackBar(context: context, content: "User remove request failed");
+      }
+      return 'Failure';
+    }
+  }
+
+  aprvGrpReq(String usrIdName, String grpId, BuildContext context) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('Resourcing_chats')
+          .doc(grpId)
+          .update({
+        'requests': FieldValue.arrayRemove([usrIdName]),
+      });
+      await FirebaseFirestore.instance
+          .collection('Resourcing_chats')
+          .doc(grpId)
+          .update({
+        'members': FieldValue.arrayUnion([usrIdName]),
+      });
+      if (context.mounted) {
+        showSnackBar(context: context, content: "Request approved");
+      }
+      return 'Success';
+    } catch (err) {
+      if (context.mounted) {
+        showSnackBar(context: context, content: "Failed approve request");
+      }
+      return 'Failure';
+    }
+  }
+
   Future<String> createResourcingGroup(selectedImage, resName, resDesc) async {
     String res = '';
     try {
@@ -242,7 +312,7 @@ class PplprespectiveRepository {
         final imageBytes = await imageFile.readAsBytes();
         final decodedImage = img.decodeImage(imageBytes);
         final resizedImage = img.copyResize(decodedImage!, width: 500);
-        final compressedImageBytes = img.encodeJpg(resizedImage, quality: 80);
+        final compressedImageBytes = img.encodeJpg(resizedImage, quality: 50);
 
         final tempDir = await getTemporaryDirectory();
         final tempFile = File('${tempDir.path}/compressed_image.jpg');
@@ -265,10 +335,10 @@ class PplprespectiveRepository {
         createdAt: DateTime.now(),
         createdBy: userName,
         imageUrl: imageUrl,
-        members: [userdata.userId],
+        members: ['${userdata.userId}__${userdata.usrName}'],
         likes: [],
         dislikes: [],
-        reports: [],
+        requests: [],
         messages: [],
         lastMessageSentBy: userName,
         lastMessageText: 'Welcome to the group!',

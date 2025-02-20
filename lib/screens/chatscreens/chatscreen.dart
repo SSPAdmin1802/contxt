@@ -44,6 +44,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final ScrollController _scrollController = ScrollController();
   File? _selectedFile;
+  bool isloading = false;
   // bool _showKeyboardOptions = false;
 
   void _sendMessage() async {
@@ -202,69 +203,82 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.rcvrUsrName), actions: [
-        IconButton(
-          onPressed: () {
-            final bool rprtbyme = widget.reporteBy == widget.senderId;
-            showDialog(
-              context: context,
-              builder: (BuildContext context) {
-                return AlertDialog(
-                  title: Text(rprtbyme ? 'Report user' : 'Withdraw report'),
-                  content: SizedBox(
-                    height: MediaQuery.of(context).size.height *
-                        0.1, // Half the screen height
-                    width: MediaQuery.of(context).size.width,
-                    child: Center(
-                        child: Text(
-                      rprtbyme
-                          ? 'Do you want to withdraw the report.'
-                          : 'After reporting, user won\'t be able to send you message, do you whish to continue',
-                      style: const TextStyle(fontSize: 20),
-                    )),
-                  ),
-                  actions: <Widget>[
-                    TextButton(
-                      onPressed: () {
-                        Navigator.of(context).pop(); // Close the dialog
-                      },
-                      child: const Text('Cancel'),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        reportusr(!rprtbyme);
-                        Navigator.of(context).pop();
-                        showSnackBar(
-                            context: context,
-                            content: rprtbyme
-                                ? 'Report rejected'
-                                : "The user is reported, Our team will take necessory action");
+      appBar: AppBar(
+          titleSpacing: 0,
+          title: Text(widget.rcvrUsrName,
+              style:
+                  const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          actions: [
+            TextButton(
+              onPressed: () {
+                final bool rprtbyme = widget.reporteBy == widget.senderId;
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return AlertDialog(
+                      title: Text(rprtbyme ? 'Report user' : 'Withdraw report'),
+                      content: SizedBox(
+                        height: MediaQuery.of(context).size.height *
+                            0.1, // Half the screen height
+                        width: MediaQuery.of(context).size.width,
+                        child: Center(
+                            child: Text(
+                          rprtbyme
+                              ? 'Do you want to withdraw the report.'
+                              : 'After reporting, user won\'t be able to send you message, do you whish to continue',
+                          style: const TextStyle(fontSize: 20),
+                        )),
+                      ),
+                      actions: <Widget>[
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop(); // Close the dialog
+                          },
+                          child: const Text('Cancel'),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            reportusr(!rprtbyme);
+                            Navigator.of(context).pop();
+                            showSnackBar(
+                                context: context,
+                                content: rprtbyme
+                                    ? 'Report rejected'
+                                    : "The user is reported, Our team will take necessory action");
 
-                        Navigator.of(context).pop();
-                      },
-                      child: Text(!rprtbyme ? 'Report' : 'Withdraw'),
-                    ),
-                  ],
+                            Navigator.of(context).pop();
+                          },
+                          child: Text(!rprtbyme ? 'Report' : 'Withdraw'),
+                        ),
+                      ],
+                    );
+                  },
                 );
               },
-            );
-          },
-          icon: Icon(
-            widget.reporteBy == widget.senderId
-                ? Icons.report_off_outlined
-                : Icons.report_gmailerrorred_outlined,
-            size: 30,
-          ),
-        )
-      ]),
+              child: Row(
+                children: [
+                  const Text(
+                    "Report",
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  Icon(
+                    widget.reporteBy == widget.senderId
+                        ? Icons.report_off_outlined
+                        : Icons.report_gmailerrorred_outlined,
+                    size: 30,
+                  ),
+                ],
+              ),
+            )
+          ]),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color.fromARGB(255, 184, 197, 200),
-              Color(0xffFFFFFF),
+              AppColors.back1,
+              AppColors.back2,
             ],
           ),
         ),
@@ -326,9 +340,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                               margin: const EdgeInsets.symmetric(
                                   vertical: 4, horizontal: 8),
                               padding: const EdgeInsets.symmetric(
-                                  vertical: 10.0, horizontal: 20.0),
+                                  vertical: 8.0, horizontal: 15.0),
                               decoration: BoxDecoration(
-                                color: isMe ? Colors.blue : Colors.grey[300],
+                                color: isMe
+                                    ? Colors.grey[300]
+                                    : const Color.fromARGB(255, 192, 216, 235),
                                 borderRadius: isMe
                                     ? const BorderRadius.only(
                                         topLeft: Radius.circular(30.0),
@@ -384,7 +400,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                                     message['chatMsg'],
                                     style: TextStyle(
                                       fontSize: 18,
-                                      color: isMe ? Colors.white : Colors.black,
+                                      color: isMe ? Colors.black : Colors.black,
                                     ),
                                   ),
                                 ],
@@ -474,7 +490,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             // ],
             // Add your input field and send button here
             Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding: const EdgeInsets.all(6.0),
               child: Row(
                 children: [
                   Expanded(
@@ -491,13 +507,22 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ),
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.send,
-                      size: 30,
+                  if (!isloading)
+                    IconButton(
+                      icon: const Icon(
+                        Icons.send,
+                        size: 35,
+                      ),
+                      onPressed: _sendMessage,
                     ),
-                    onPressed: _sendMessage,
-                  ),
+                  if (isloading)
+                    const SizedBox(
+                      width: 2,
+                    ),
+                  if (isloading)
+                    const CircularProgressIndicator(
+                      strokeWidth: 2,
+                    ),
                   // IconButton(
                   //   icon: _showKeyboardOptions
                   //       ? const Icon(Icons.keyboard_arrow_down)

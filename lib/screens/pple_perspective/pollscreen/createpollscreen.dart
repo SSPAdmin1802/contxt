@@ -26,7 +26,7 @@ class _CreatePollScreenState extends ConsumerState<CreatePollScreen> {
   void _createPoll() async {
     if (_titleController.text.isEmpty || _descriptionController.text.isEmpty) {
       showSnackBar(
-          context: context, content: "Title and Description is necessory");
+          context: context, content: "Title and Description is required");
       return;
     }
     if (_descriptionController.text.trim().length > 150) {
@@ -100,7 +100,7 @@ class _CreatePollScreenState extends ConsumerState<CreatePollScreen> {
               ),
               content: SizedBox(
                 width: MediaQuery.of(context).size.width * 0.9,
-                height: MediaQuery.of(context).size.height * 0.9,
+                height: MediaQuery.of(context).size.height * 0.5,
                 child: SingleChildScrollView(
                   child: Column(
                     children: [
@@ -149,8 +149,8 @@ class _CreatePollScreenState extends ConsumerState<CreatePollScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color.fromARGB(255, 184, 197, 200),
-              Color(0xffFFFFFF),
+              AppColors.back1,
+              AppColors.back2,
             ],
           ),
         ),

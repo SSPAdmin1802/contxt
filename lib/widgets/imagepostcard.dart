@@ -68,7 +68,7 @@ class PostCard extends ConsumerWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: Card(
-          // color: Colors.blue[100],
+          color:const Color(0xfff8f9fa),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10.0),
           ),

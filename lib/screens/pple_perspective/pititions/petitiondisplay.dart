@@ -45,7 +45,7 @@ class PetitionDetails extends ConsumerWidget {
         actions: [
           if (petition['createdBy'] == currusr)
             IconButton(
-              icon: const Icon(Icons.delete, size: 40.0),
+              icon: const Icon(Icons.delete, size: 30.0),
               onPressed: () async {
                 final String result = await ref
                     .read(pplprespectiveRepositoryProvider)
@@ -72,10 +72,7 @@ class PetitionDetails extends ConsumerWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color.fromARGB(255, 184, 197, 200),
-              Color(0xffFFFFFF),
-            ],
+            colors: [AppColors.back1, AppColors.back2],
           ),
         ),
         child: Padding(
@@ -85,30 +82,45 @@ class PetitionDetails extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Petition Type
-                Text(
-                  'Petition Type: ${petition['petitionType']}',
-                  style: const TextStyle(fontSize: 18.0),
+                Row(
+                  children: [
+                    const Text(
+                      'Petition Type: ',
+                      style: TextStyle(
+                          fontSize: 18.0, fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      ' ${petition['petitionType']}',
+                      style: const TextStyle(fontSize: 18.0),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16.0),
 
                 // Description
+                const Text(
+                  'Description: ',
+                  style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
+                ),
                 Text(
-                  'Description: ${petition['description']}',
-                  style: const TextStyle(fontSize: 16.0),
+                  '${petition['description']}',
+                  style: const TextStyle(fontSize: 18.0),
                 ),
                 const SizedBox(height: 16.0),
 
                 // Signatures
                 Text(
                   'Signatures: ${petition['signatures'].length}',
-                  style: const TextStyle(fontSize: 18.0),
+                  style: const TextStyle(
+                      fontSize: 18.0, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16.0),
 
                 // Signatures
                 Text(
                   'Opposition: ${petition['disagrees'].length}',
-                  style: const TextStyle(fontSize: 18.0),
+                  style: const TextStyle(
+                      fontSize: 18.0, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16.0),
 
@@ -165,7 +177,7 @@ class PetitionDetails extends ConsumerWidget {
                 ],
                 const SizedBox(height: 16.0),
                 if (!petition['signatures'].contains(currusr))
-                  ElevatedButton(
+                  TextButton(
                       onPressed: () async {
                         final String res = await ref
                             .read(pplprespectiveRepositoryProvider)
@@ -191,9 +203,13 @@ class PetitionDetails extends ConsumerWidget {
                           }
                         }
                       },
-                      child: const Text('Sign Petition')),
+                      child: const Text(
+                        'Sign Petition',
+                        style: TextStyle(
+                            fontSize: 18.0, fontWeight: FontWeight.bold),
+                      )),
                 if (!petition['disagrees'].contains(currusr))
-                  ElevatedButton(
+                  TextButton(
                       onPressed: () async {
                         final String res = await ref
                             .read(pplprespectiveRepositoryProvider)
@@ -218,7 +234,11 @@ class PetitionDetails extends ConsumerWidget {
                           }
                         }
                       },
-                      child: const Text('Disagree'))
+                      child: const Text(
+                        'Disagree',
+                        style: TextStyle(
+                            fontSize: 18.0, fontWeight: FontWeight.bold),
+                      ))
               ],
             ),
           ),

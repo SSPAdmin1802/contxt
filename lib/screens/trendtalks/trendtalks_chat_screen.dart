@@ -51,8 +51,8 @@ class _TTChatScreenState extends ConsumerState<TTChatScreen> {
     return Scaffold(
       appBar: GradientAppBar(
         colors: const [
-          Color(0xffFFFFFF),
-          Color(0xff71c3f7),
+          Color(0xfff9f7f3),
+          Color(0xfff9f7f3),
         ],
         title: Text(
           'Trend Talks: $ttName',
@@ -68,11 +68,7 @@ class _TTChatScreenState extends ConsumerState<TTChatScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xff71c3f7),
-              Color(0xff58a2e0),
-              Color(0xfff6f6f6),
-            ],
+            colors: [AppColors.back1, AppColors.back2],
           ),
         ),
         child: Column(
@@ -115,19 +111,19 @@ class _TTChatScreenState extends ConsumerState<TTChatScreen> {
                         margin: const EdgeInsets.symmetric(
                             vertical: 5, horizontal: 10),
                         color: isMe
-                            ? const Color.fromARGB(228, 148, 190, 223)
-                            : const Color.fromARGB(131, 255, 222, 169),
+                            ? const Color.fromARGB(131, 255, 222, 169)
+                            : const Color.fromARGB(228, 148, 190, 223),
                         child: Padding(
                           padding: const EdgeInsets.all(10.0),
                           child: Column(
                             crossAxisAlignment: isMe
-                                ? CrossAxisAlignment.end
+                                ? CrossAxisAlignment.start
                                 : CrossAxisAlignment.start,
                             children: [
                               Text(
                                 message.ttChatMsg,
                                 style: const TextStyle(
-                                    fontSize: 20,
+                                    fontSize: 18,
                                     color: Color.fromARGB(255, 0, 0, 0)),
                               ),
                               const SizedBox(height: 5),

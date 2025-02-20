@@ -13,7 +13,10 @@ class HomeScreen extends ConsumerWidget {
     final postsAsyncValue = ref.watch(imagePostsProvider);
     final user = ref.watch(authRepositoryProvider).currentUserData;
     if (user == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+          child: CircularProgressIndicator(
+        color: Colors.red,
+      ));
     }
     return Scaffold(
       body: Container(
@@ -22,9 +25,10 @@ class HomeScreen extends ConsumerWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xff71c3f7),
-              Color(0xff58a2e0),
-              Color(0xfff6f6f6),
+              // Color(0xff71c3f7),
+              // Color(0xff58a2e0),
+              Color(0xfff9f7f3),
+              Color(0xfff9f7f3),
             ],
           ),
         ),
@@ -41,7 +45,10 @@ class HomeScreen extends ConsumerWidget {
               ),
             );
           },
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const Center(
+              child: CircularProgressIndicator(
+            color: Colors.red,
+          )),
           error: (error, stack) => Center(child: Text('Error: $error')),
         ),
       ),

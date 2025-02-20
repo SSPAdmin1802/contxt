@@ -11,7 +11,7 @@ class PeopleResourcingModel {
   final String lastMessageText;
   final List members;
   final List messages;
-  final List reports;
+  final List requests;
   final List likes;
   final List dislikes;
 
@@ -26,7 +26,7 @@ class PeopleResourcingModel {
     required this.lastMessageText,
     required this.members,
     required this.messages,
-    required this.reports,
+    required this.requests,
     required this.likes,
     required this.dislikes,
   });
@@ -43,7 +43,7 @@ class PeopleResourcingModel {
       lastMessageText: data['lastMessageText'] ?? '',
       members: List.from(data['members'] ?? []),
       messages: List.from(data['messages'] ?? []),
-      reports: List.from(data['reports'] ?? []),
+      requests: List.from(data['requests'] ?? []),
       likes: List.from(data['likes'] ?? []),
       dislikes: List.from(data['dislikes'] ?? []),
     );
@@ -61,7 +61,7 @@ class PeopleResourcingModel {
       lastMessageText: doc['lastMessageText'],
       members: List.from(doc['members']),
       messages: List.from(doc['messages']),
-      reports: List.from(doc['reports']),
+      requests: List.from(doc['requests']),
       likes: List.from(doc['likes']),
       dislikes: List.from(doc['dislikes']),
     );
@@ -78,7 +78,7 @@ class PeopleResourcingModel {
       'lastMessageText': lastMessageText,
       'members': members,
       'messages': messages,
-      'reports': reports,
+      'requests': requests,
       'likes': likes,
       'dislikes': dislikes
     };

@@ -49,7 +49,7 @@ class _AudioCardState extends ConsumerState<AudioCard>
       duration: const Duration(seconds: 30), // Faster rotation
       vsync: this,
     )..repeat();
-    final id=const Uuid().v1();
+    final id = const Uuid().v1();
     final tempDir = Directory.systemTemp;
     final tempFile = '${tempDir.path}/${id}_audiofile.mp3';
     audiofile = await ref
@@ -133,7 +133,7 @@ class _AudioCardState extends ConsumerState<AudioCard>
                 icon: const Icon(
                   Icons.info_outlined,
                   size: 30,
-                  color: Colors.white,
+                  color: Colors.black,
                 ),
                 onPressed: () async {
                   // Start the animation
@@ -194,6 +194,9 @@ class _AudioCardState extends ConsumerState<AudioCard>
     Contxtuser? upldrData = await ref
         .read(authRepositoryProvider)
         .getotherUserData(audiofile.uplodrId);
+    bool isdesc =
+        audiofile.adoPostDesc.any((string) => string.trim().isNotEmpty);
+
     if (!mounted) {
       return;
     } else {
@@ -283,39 +286,41 @@ class _AudioCardState extends ConsumerState<AudioCard>
                 const SizedBox(
                   height: 10,
                 ),
-                Container(
-                  decoration: BoxDecoration(
-                      border: Border.all(
-                          color: Colors.black,
-                          width: 3.0,
-                          style: BorderStyle.solid,
-                          strokeAlign: BorderSide.strokeAlignInside)),
-                  child: SizedBox(
-                    height: 300,
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 10),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: audiofile.adoPostDesc.map((captn) {
-                          return Column(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Text(
-                                captn,
-                                style: const TextStyle(
-                                    color: Colors.black, fontSize: 18),
-                                softWrap: true,
-                                maxLines: null,
-                                overflow: TextOverflow.visible,
-                              ),
-                            ],
-                          );
-                        }).toList(),
+                if (isdesc)
+                  Container(
+                    decoration: BoxDecoration(
+                        border: Border.all(
+                            color: Colors.black,
+                            width: 3.0,
+                            style: BorderStyle.solid,
+                            strokeAlign: BorderSide.strokeAlignInside)),
+                    child: SizedBox(
+                      height: 300,
+                      width: MediaQuery.of(context).size.width,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 10),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: audiofile.adoPostDesc.map((captn) {
+                            return Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Text(
+                                  captn,
+                                  style: const TextStyle(
+                                      color: Colors.black, fontSize: 18),
+                                  softWrap: true,
+                                  maxLines: null,
+                                  overflow: TextOverflow.visible,
+                                ),
+                              ],
+                            );
+                          }).toList(),
+                        ),
                       ),
                     ),
-                  ),
-                )
+                  )
               ],
             ),
           );

@@ -7,6 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'dart:io';
 
+import '../../../commonutilities.dart';
+
 class CreatePetitionScreen extends ConsumerStatefulWidget {
   const CreatePetitionScreen({super.key});
 
@@ -114,14 +116,20 @@ class _CreatePetitionScreenState extends ConsumerState<CreatePetitionScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create Petition'),
+        // title: const Text('Create Petition'),
         actions: [
           if (!isload)
-            ElevatedButton(
+            TextButton(
               onPressed: _createPetition,
-              child: const Text('Create'),
+              child: const Text(
+                'Create Petition',
+                style: TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold),
+              ),
             ),
-          if (isload) const CircularProgressIndicator()
+          if (isload) const CircularProgressIndicator(),
+          const SizedBox(
+            width: 4,
+          ),
         ],
       ),
       body: Container(
@@ -129,10 +137,7 @@ class _CreatePetitionScreenState extends ConsumerState<CreatePetitionScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color.fromARGB(255, 184, 197, 200),
-              Color(0xffFFFFFF),
-            ],
+            colors: [AppColors.back1, AppColors.back2],
           ),
         ),
         child: Padding(
@@ -202,12 +207,12 @@ class _CreatePetitionScreenState extends ConsumerState<CreatePetitionScreen> {
                   ),
 
                   const SizedBox(height: 20),
-
-                  // Media Selection Button
-                  ElevatedButton(
-                    onPressed: _selectedMediaType != null ? _pickMedia : null,
-                    child: const Text('Select Media'),
-                  ),
+                  if (!isload)
+                    // Media Selection Button
+                    ElevatedButton(
+                      onPressed: _selectedMediaType != null ? _pickMedia : null,
+                      child: const Text('Select Media'),
+                    ),
                   const SizedBox(height: 20),
 
                   // Display Selected Media as Tabs
