@@ -2,6 +2,7 @@ import 'package:contxt/commonutilities.dart';
 import 'package:contxt/controllers/chatprovider.dart';
 import 'package:contxt/controllers/posts/imagepost_provider.dart';
 import 'package:contxt/models/img_post_model.dart';
+import 'package:contxt/models/user_model.dart';
 import 'package:contxt/screens/homescreens/comments_screen.dart';
 import 'package:contxt/screens/homescreens/post_images_screens/image_desc_screen.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +14,7 @@ import '../constant_items.dart';
 class PostCard extends ConsumerWidget {
   static const routeName = '/post-card';
   final ImgPostModel post;
-  final dynamic user;
+  final Contxtuser user;
 
   const PostCard({super.key, required this.post, required this.user});
 
@@ -68,7 +69,7 @@ class PostCard extends ConsumerWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: Card(
-          color:const Color(0xfff8f9fa),
+          color: const Color(0xfff8f9fa),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10.0),
           ),

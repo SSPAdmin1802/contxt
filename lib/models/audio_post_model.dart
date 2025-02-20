@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class AdoPostModel {
   final String adoPostId;
   final List adoPostDesc;
+   final String adoImgUrl;
   final String adoPostUrl;
   final String uploadedTime;
   final String uplodrId;
@@ -18,6 +19,7 @@ class AdoPostModel {
   AdoPostModel({
     required this.uplodrId,
     required this.adoPostUrl,
+    required this.adoImgUrl,
     required this.uploadedTime,
     required this.best,
     required this.reports,
@@ -34,6 +36,7 @@ class AdoPostModel {
   factory AdoPostModel.fromMap(Map<String, dynamic> data) {
     return AdoPostModel(
       uplodrId: data['uplodrId'] ?? '',
+      adoImgUrl: data['adoImgUrl'] ?? '',
       adoPostUrl: data['adoPostUrl'] ?? '',
       uploadedTime: data['uploadedTime'] ?? '',
       best: List.from(data['best']),
@@ -59,6 +62,7 @@ class AdoPostModel {
       shares: List.from(doc['shares']),
       comments: List.from(doc['comments']),
       postType: doc['postType'],
+      adoImgUrl: doc['adoImgUrl'],
       adoPostUrl: doc['adoPostUrl'],
       adoPostId: doc['adoPostId'],
       adoPostDesc: List.from(doc['adoPostDesc']),
@@ -76,6 +80,7 @@ class AdoPostModel {
       'shares': shares,
       'comments': comments,
       'postType': postType,
+      'adoImgUrl': adoImgUrl,
       'adoPostUrl': adoPostUrl,
       'adoPostId': adoPostId,
       'adoPostDesc': adoPostDesc,

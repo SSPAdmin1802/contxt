@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:contxt/controllers/posts/imagepost_provider.dart';
@@ -7,7 +6,6 @@ import 'package:contxt/models/user_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timeago/timeago.dart' as timeago;
-import 'package:uuid/uuid.dart';
 import '../../../commonutilities.dart';
 import '../../../constant_items.dart';
 import '../../../controllers/chatprovider.dart';
@@ -27,18 +25,19 @@ class _AudioCardState extends ConsumerState<AudioCard>
     with SingleTickerProviderStateMixin {
   bool _isPlaying = false;
   late AnimationController _animationController;
-  late AudioPlayer _audioPlayer = AudioPlayer();
-  late File audiofile;
+  late AudioPlayer _audioPlayer;
+  bool _isDisposed = false;
+  PlayerState _playerState = PlayerState.stopped;
 
   @override
   void initState() {
     super.initState();
-
     adufetch();
   }
 
   @override
   void dispose() {
+    _isDisposed = true;
     _animationController.dispose(); // Dispose of the animation controller
     _audioPlayer.dispose();
     super.dispose();
@@ -49,13 +48,54 @@ class _AudioCardState extends ConsumerState<AudioCard>
       duration: const Duration(seconds: 30), // Faster rotation
       vsync: this,
     )..repeat();
-    final id = const Uuid().v1();
-    final tempDir = Directory.systemTemp;
-    final tempFile = '${tempDir.path}/${id}_audiofile.mp3';
-    audiofile = await ref
-        .read(imageRepositoryProvider)
-        .binaryStringToAudioFile(widget.audioFile.adoData, tempFile);
     _audioPlayer = AudioPlayer();
+    //  _audioPlayer.onPlayerError.listen((msg) {
+    //   print('Audio player error: $msg');
+    //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error playing audio: $msg')));
+    //   setState(() {
+    //     _isPlaying = false; // Ensure button is in correct state
+    //     _playerState = PlayerState.stopped; // Update player state
+    //   });
+    // });
+    _audioPlayer.onPlayerStateChanged.listen((state) {
+      if (!_isDisposed) {
+        setState(() {
+          _playerState = state; // Update the current state
+
+          if (state == PlayerState.completed) {
+            _isPlaying = false; // Reset to "Play"
+          } else if (state == PlayerState.playing) {
+            _isPlaying = true; // Update to "Pause"
+          } else if (state == PlayerState.paused) {
+            _isPlaying = false; // Update to "Play"
+          }
+        });
+      }
+    });
+  }
+
+  void _togglePlayback(String audioUrl) async {
+    try {
+      Uri uri = Uri.parse(audioUrl);
+      String encodedUrl = uri.toString();
+
+      if (_isPlaying) {
+        await _audioPlayer.pause();
+      } else {
+        await _audioPlayer.play(UrlSource(encodedUrl));
+      }
+
+      // No need to set _isPlaying here. The listener handles it.
+    } catch (e) {
+      if (!mounted) return;
+      showSnackBar(context: context, content: "Unable to play audio!!!");
+      if (!_isDisposed) {
+        setState(() {
+          _isPlaying = false; // Ensure button is in correct state
+          _playerState = PlayerState.stopped; // Update player state
+        });
+      }
+    }
   }
 
   @override
@@ -96,7 +136,7 @@ class _AudioCardState extends ConsumerState<AudioCard>
               child: CircleAvatar(
                 radius: MediaQuery.of(context).size.width / 10.5,
                 backgroundImage: NetworkImage(
-                  widget.audioFile.adoPostUrl,
+                  widget.audioFile.adoImgUrl,
                 ), // Replace with actual image URL
               ),
             ),
@@ -111,17 +151,8 @@ class _AudioCardState extends ConsumerState<AudioCard>
                       size: 40,
                       color: Colors.white,
                     ),
-                    onPressed: () async {
-                      // Start the animation
-
-                      setState(() {
-                        _isPlaying
-                            ? _audioPlayer.pause()
-                            : _audioPlayer.play(DeviceFileSource(audiofile
-                                .path)); // Updated to use DeviceFileSource
-                        _isPlaying = !_isPlaying;
-                      });
-                    },
+                    onPressed: () =>
+                        _togglePlayback(widget.audioFile.adoPostUrl),
                   ),
                 ],
               ),

@@ -36,22 +36,29 @@ class VideoRepository {
       desc.add(data.text);
     }
     try {
-      String compstr = await ref
-          .read(imageRepositoryProvider)
-          .cmprsSlctdFile(file.path, 'Audio');
-      if (compstr == 'Failure') return 'Failure to upload post';
+      // String compstr = await ref
+      //     .read(imageRepositoryProvider)
+      //     .cmprsSlctdFile(file.path, 'Audio');
+      // if (compstr == 'Failure') return 'Failure to upload post';
+
       String postId = 'aud_${const Uuid().v1()}';
 
-      Contxtuser? usedata = ref.read(authRepositoryProvider).currentUserData;
-      String audioUrl = usedata == null
+      final adoposturl = await ref
+          .read(authRepositoryProvider)
+          .storeFileToFirebase('Post/$uid/$postId', file);
+
+      Contxtuser? usedata =
+           ref.read(authRepositoryProvider).currentUserData;
+      String audoimgUrl = usedata == null
           ? 'https://image-processor-storage.s3.us-west-2.amazonaws.com/images/3cf61c1011912a2173ea4dfa260f1108/halo-of-neon-ring-illuminated-in-the-stunning-landscape-of-yosemite.jpg'
           : usedata.profilePic;
 
       AdoPostModel post = AdoPostModel(
-          adoPostUrl: audioUrl,
+          adoImgUrl: audoimgUrl,
           adoPostId: postId,
           adoPostDesc: desc,
           postType: uploadtype,
+          adoPostUrl: adoposturl,
           best: [],
           good: [],
           angry: [],
@@ -60,7 +67,7 @@ class VideoRepository {
           uploadedTime: DateTime.now().toString(),
           comments: [],
           uplodrId: uid,
-          adoData: compstr);
+          adoData: '');
       firestore.collection('Post_Audio').doc(postId).set(post.toMap());
       res = await ref
           .read(imageRepositoryProvider)
@@ -72,45 +79,45 @@ class VideoRepository {
     return res;
   }
 
-  Future<List<String>> getaudioLists(
-      String collectionName, List<String> documentIds, String fieldName) async {
-    List<String> stringValues = [];
+  // Future<List<String>> getaudioLists(
+  //     String collectionName, List<String> documentIds, String fieldName) async {
+  //   List<String> stringValues = [];
 
-    try {
-      // Create a batch to get multiple documents at once
-      WriteBatch batch = firestore.batch();
+  //   try {
+  //     // Create a batch to get multiple documents at once
+  //     WriteBatch batch = firestore.batch();
 
-      // Create a list of document references
-      List<DocumentReference> docRefs = documentIds
-          .map((docId) => firestore.collection(collectionName).doc(docId))
-          .toList();
+  //     // Create a list of document references
+  //     List<DocumentReference> docRefs = documentIds
+  //         .map((docId) => firestore.collection(collectionName).doc(docId))
+  //         .toList();
 
-      // Get all documents in a single operation
-      List<DocumentSnapshot> docSnapshots =
-          await Future.wait(docRefs.map((docRef) => docRef.get()));
-      int indx = 0;
-      // Iterate through the documents and extract the string field value
-      for (DocumentSnapshot docSnapshot in docSnapshots) { 
-        if (docSnapshot.exists) {
-          Map<String, dynamic> data =
-              docSnapshot.data() as Map<String, dynamic>;
-          if (data.containsKey(fieldName) && data[fieldName] is String) {
-            final tempDir = Directory.systemTemp;
-            final tempFile = '${tempDir.path}/audiofile${indx.toString()}.mp3';
-            await ref
-                .read(imageRepositoryProvider)
-                .binaryStringToAudioFile(data[fieldName] as String, tempFile);
-            stringValues.add(tempFile);
-          }
-          indx++;
-        }
-      }
-    } catch (e) {
-      return [];
-    }
+  //     // Get all documents in a single operation
+  //     List<DocumentSnapshot> docSnapshots =
+  //         await Future.wait(docRefs.map((docRef) => docRef.get()));
+  //     int indx = 0;
+  //     // Iterate through the documents and extract the string field value
+  //     for (DocumentSnapshot docSnapshot in docSnapshots) {
+  //       if (docSnapshot.exists) {
+  //         Map<String, dynamic> data =
+  //             docSnapshot.data() as Map<String, dynamic>;
+  //         if (data.containsKey(fieldName) && data[fieldName] is String) {
+  //           final tempDir = Directory.systemTemp;
+  //           final tempFile = '${tempDir.path}/audiofile${indx.toString()}.mp3';
+  //           await ref
+  //               .read(imageRepositoryProvider)
+  //               .binaryStringToAudioFile(data[fieldName] as String, tempFile);
+  //           stringValues.add(tempFile);
+  //         }
+  //         indx++;
+  //       }
+  //     }
+  //   } catch (e) {
+  //     return [];
+  //   }
 
-    return stringValues;
-  }
+  //   return stringValues;
+  // }
 }
 
 final audioFilesProvider = StreamProvider<List<AdoPostModel>>((ref) {

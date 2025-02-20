@@ -3,7 +3,6 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:contxt/commonutilities.dart';
 import 'package:contxt/controllers/auth/auth_controller.dart';
 import 'package:contxt/controllers/auth/auth_provider.dart';
-import 'package:contxt/controllers/posts/audiopost_provider.dart';
 import 'package:contxt/controllers/posts/imagepost_provider.dart';
 import 'package:contxt/models/user_model.dart';
 import 'package:contxt/screens/authscreen/term_cond.dart';
@@ -38,6 +37,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
   bool flagcollabs = false;
 
   Future<void> _fetchMediaUrls() async {
+    curusrid = await ref.read(authRepositoryProvider).getCurrentUserData();
     try {
       final storage = FirebaseStorage.instance;
       final mediaRefs = await storage
@@ -59,17 +59,17 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
           audios.add(url);
         }
       }
-      for (var audlist in curusrid!.posts) {
-        List<String> audStrs = [];
-        if (audlist.contains('aud_')) {
-          audStrs.add(audlist);
-        }
-        final List<String> adofiles = await ref
-            .read(audioRepositoryProvider)
-            .getaudioLists('Post_Audio', audStrs, 'adoData');
+      // for (var audlist in curusrid!.posts) {
+      //   List<String> audStrs = [];
+      //   if (audlist.contains('aud_')) {
+      //     audStrs.add(audlist);
+      //   }
+      //   final List<String> adofiles = await ref
+      //       .read(audioRepositoryProvider)
+      //       .getaudioLists('Post_Audio', audStrs, 'adoData');
 
-        audios.addAll(adofiles);
-      }
+      //   audios.addAll(adofiles);
+      // }
 
       setState(() {
         _content.addAll([images, videos, audios]);
@@ -126,7 +126,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
   @override
   void initState() {
     super.initState();
-    curusrid = ref.read(authRepositoryProvider).currentUserData;
+ curusrid = ref.read(authRepositoryProvider).currentUserData;
     _fetchMediaUrls();
   }
 
@@ -259,7 +259,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                                           .read(authRepositoryProvider)
                                           .updateConcts(user.userId,
                                               curusrid!.userId, !flagconnects);
-                                       await ref
+                                      await ref
                                           .read(authRepositoryProvider)
                                           .ftchcolcon(
                                             'connects',
@@ -267,8 +267,11 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                                             user.userId,
                                           );
                                       setState(() {
-                                        user.connects.contains(curusrid!.userId)?
-                                        user.connects.remove(curusrid!.userId):user.connects.add(curusrid!.userId);
+                                        user.connects.contains(curusrid!.userId)
+                                            ? user.connects
+                                                .remove(curusrid!.userId)
+                                            : user.connects
+                                                .add(curusrid!.userId);
                                       });
                                     },
                                     tfcolor: flagconnects,
@@ -292,8 +295,11 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                                             user.userId,
                                           );
                                       setState(() {
-                                        user.collabs.contains(curusrid!.userId)?
-                                        user.collabs.remove(curusrid!.userId):user.collabs.add(curusrid!.userId);
+                                        user.collabs.contains(curusrid!.userId)
+                                            ? user.collabs
+                                                .remove(curusrid!.userId)
+                                            : user.collabs
+                                                .add(curusrid!.userId);
                                       });
                                     },
                                     tfcolor: flagcollabs,
