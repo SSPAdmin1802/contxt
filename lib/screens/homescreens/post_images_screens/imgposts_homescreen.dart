@@ -1,23 +1,24 @@
 import 'package:contxt/controllers/posts/imagepost_provider.dart';
+import 'package:contxt/models/user_model.dart';
 import 'package:contxt/widgets/imagepostcard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:contxt/controllers/auth/auth_provider.dart';
 
 class HomeScreen extends ConsumerWidget {
   static const routeName = '/home-screen';
-  const HomeScreen({super.key});
+  final Contxtuser user;
+  const HomeScreen({super.key, required this.user});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final postsAsyncValue = ref.watch(imagePostsProvider);
-    final user = ref.watch(authRepositoryProvider).currentUserData;
-    if (user == null) {
-      return const Center(
-          child: CircularProgressIndicator(
-        color: Colors.red,
-      ));
-    }
+    // final user = ref.watch(authRepositoryProvider).currentUserData;
+    // if (user == null) {
+    //   return const Center(
+    //       child: CircularProgressIndicator(
+    //     color: Colors.red,
+    //   ));
+    // }
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(

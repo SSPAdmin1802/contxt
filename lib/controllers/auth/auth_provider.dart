@@ -34,18 +34,23 @@ class AuthRepository {
   }
 
   User? get currentUser => currUsr;
-  Contxtuser? get currentUserData => curruserdata;
-  // Future<Contxtuser?> get currentUserData async =>
-  //   curruserdata ?? await getCurrentUserData();
+  // Contxtuser? get currentUserData => curruserdata;
+  Future<Contxtuser?> get currentUserData async =>
+    curruserdata ?? await getCurrentUserData();
 
   currentUserAuth() {
     return FirebaseAuth.instance.currentUser!;
   }
 
   Future<Contxtuser?> getCurrentUserData() async {
+    if (auth.currentUser == null) {
+      // Handle the case where no user is logged in
+      print("No user logged in.");
+      return null; // Or throw an exception, depending on your needs
+    }
     var userData = await firestore
         .collection('contxtusers')
-        .doc(auth.currentUser?.uid)
+        .doc(auth.currentUser!.uid) // Now it's safe to use !
         .get();
     Contxtuser? user;
     if (userData.data() != null) {
@@ -61,22 +66,26 @@ class AuthRepository {
     if (userData.data() != null) {
       user = Contxtuser.fromMap(userData.data()!);
     }
+    if (user == null) {
+      // Handle the case where user is null
+      print("user is null.");
+      return null; // Or throw an exception, depending on your needs
+    }
     curruserdata = user;
     return user;
   }
-
-  void exitapp() {
+     void exitapp() {
     auth.signOut();
   }
 
   updateConcts(String otrusrId, String crusrId, bool update) {
     update
         ? firestore.collection('contxtusers').doc(otrusrId).update({
-            'connects': FieldValue.arrayUnion([crusrId])
-          })
+      'connects': FieldValue.arrayUnion([crusrId])
+    })
         : firestore.collection('contxtusers').doc(otrusrId).update({
-            'connects': FieldValue.arrayRemove([crusrId])
-          });
+      'connects': FieldValue.arrayRemove([crusrId])
+    });
   }
 
   Future<bool> ftchcolcon(String collconn, usrid, srchingid) async {
@@ -105,11 +114,11 @@ class AuthRepository {
   updateCollabs(String otrusrId, String crusrId, bool update) {
     update
         ? firestore.collection('contxtusers').doc(otrusrId).update({
-            'collabs': FieldValue.arrayUnion([crusrId])
-          })
+      'collabs': FieldValue.arrayUnion([crusrId])
+    })
         : firestore.collection('contxtusers').doc(otrusrId).update({
-            'collabs': FieldValue.arrayRemove([crusrId])
-          });
+      'collabs': FieldValue.arrayRemove([crusrId])
+    });
   }
 
   Future<bool> isUsernameUnique(String username) async {
@@ -207,15 +216,18 @@ class AuthRepository {
 
     try {
       final userdata = await getCurrentUserData();
+      if (userdata == null) {
+        return "Failure: No user logged in."; // Or handle it differently
+      }
       final feedbackdata = {
         "feedback": feedback,
-        "senderId": userdata!.userId,
-        'senderName': userdata.usrName,
+        "senderId": userdata.userId, // Now it's safe
+        'senderName': userdata.usrName, // Now it's safe
         'sentOn': DateTime.now().toString(),
       };
       await firestore
           .collection('FeedBack')
-          .doc(userdata.userId)
+          .doc(userdata.userId) // Now it's safe
           .set(feedbackdata);
       res = 'Success';
     } catch (err) {

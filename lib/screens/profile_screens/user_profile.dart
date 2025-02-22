@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:contxt/commonutilities.dart';
-import 'package:contxt/controllers/auth/auth_controller.dart';
 import 'package:contxt/controllers/auth/auth_provider.dart';
 import 'package:contxt/controllers/posts/imagepost_provider.dart';
 import 'package:contxt/models/user_model.dart';
@@ -28,64 +27,70 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
   int _selectedIndex = 0;
   File? edtdprofimg;
   String? edtdBio;
-  // String? edtdName;
   String? edtdphno;
   bool _isLoading = true;
   final List<List<String>> _content = [];
-  late Contxtuser? curusrid;
+  Contxtuser? curusrid; // Changed to nullable
   bool flagconnects = false;
   bool flagcollabs = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _initializeData();
+  }
+
+  Future<void> _initializeData() async {
+    await getuserdata();
+    await _fetchMediaUrls();
+  }
+
   Future<void> _fetchMediaUrls() async {
-    curusrid = await ref.read(authRepositoryProvider).getCurrentUserData();
     try {
       final storage = FirebaseStorage.instance;
-      final mediaRefs = await storage
-          .ref(
-              'Post/${widget.srchUser == null ? curusrid!.userId : widget.srchUser!.userId}')
-          .listAll();
+      final userId = widget.srchUser?.userId ?? curusrid?.userId ?? '';
 
-      final images = <String>[];
-      final videos = <String>[];
-      final audios = <String>[];
+      if (userId != "") {
+        //   // Handle the case where both srchUser and curusrid are null
+        //   setState(() {
+        //     _isLoading = false;
+        //   });
+        //   return;
+        // }
 
-      for (var ref in mediaRefs.items) {
-        final url = await ref.getDownloadURL();
-        if (ref.name.contains('img_')) {
-          images.add(url);
-        } else if (ref.name.contains('vid_')) {
-          videos.add(url);
-        } else if (ref.name.contains('aud_')) {
-          audios.add(url);
+        final mediaRefs = await storage.ref('Post/$userId').listAll();
+
+        final images = <String>[];
+        final videos = <String>[];
+        final audios = <String>[];
+
+        for (var ref in mediaRefs.items) {
+          final url = await ref.getDownloadURL();
+          if (ref.name.contains('img_')) {
+            images.add(url);
+          } else if (ref.name.contains('vid_')) {
+            videos.add(url);
+          } else if (ref.name.contains('aud_')) {
+            audios.add(url);
+          }
         }
+
+        setState(() {
+          _content.addAll([images, videos, audios]);
+          _isLoading = false;
+        });
       }
-      // for (var audlist in curusrid!.posts) {
-      //   List<String> audStrs = [];
-      //   if (audlist.contains('aud_')) {
-      //     audStrs.add(audlist);
-      //   }
-      //   final List<String> adofiles = await ref
-      //       .read(audioRepositoryProvider)
-      //       .getaudioLists('Post_Audio', audStrs, 'adoData');
-
-      //   audios.addAll(adofiles);
-      // }
-
-      setState(() {
-        _content.addAll([images, videos, audios]);
-        _isLoading = false;
-      });
     } catch (e) {
       setState(() {
         _isLoading = false;
       });
-      // Handle error
+      // Handle error appropriately, e.g., show a snackbar
+      print("Error fetching media URLs: $e");
     }
   }
 
   void _handleMenuItemSelected(
       BuildContext context, String value, Contxtuser usrdata) async {
-    // Handle the selected menu item here
     switch (value) {
       case 'Edit profile':
         final edtdval = await Navigator.pushNamed(
@@ -99,22 +104,14 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
             });
         if (edtdval != null && edtdval is Map) {
           setState(() {
-            // edtdName =
-            //     edtdval['username'] ?? ''; // Assuming 'username' is returned
-            edtdBio =
-                edtdval['bio'] ?? usrdata.bio; // Assuming 'bio' is returned
-            edtdphno = edtdval['phonenumber'] ??
-                usrdata.phoneNumber; // Assuming 'phonenumber' is returned
-            edtdprofimg = edtdval['profimg'] ??
-                usrdata.profilePic; // Assuming 'profimg' is returned
+            edtdBio = edtdval['bio'] ?? usrdata.bio;
+            edtdphno = edtdval['phonenumber'] ?? usrdata.phoneNumber;
+            edtdprofimg = edtdval['profimg'];
           });
         }
-
         break;
       case 'Logout':
-        {
-          ref.read(authRepositoryProvider).exitapp();
-        }
+        ref.read(authRepositoryProvider).exitapp();
         break;
       case 'Terms & conditions':
         Navigator.of(context).push(MaterialPageRoute(
@@ -123,47 +120,24 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     }
   }
 
-  @override
-  void initState() {
-    super.initState();
- curusrid = ref.read(authRepositoryProvider).currentUserData;
-    _fetchMediaUrls();
-  }
-
-  getuserdata() {
-    final user = ref.watch(authControllerProvider).getUserData();
-    return user;
+  Future<void> getuserdata() async {
+    curusrid = await ref.read(authRepositoryProvider).getCurrentUserData();
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    //   var user =
-
-    //       widget.srchUser ?? ref.watch(authControllerProvider).getUserData();
-    //   if (user == null) {
-    //   return const Center(child: CircularProgressIndicator());
-    // }
-
     final size = MediaQuery.of(context).size;
-    // return FutureBuilder<Contxtuser?>(
-    //   future: widget.srchUser != null
-    //       ? Future.value(widget.srchUser)
-    //       : Future.value(curusrid),
-    //   builder: (context, usersnap) {
-    //     if (usersnap.connectionState == ConnectionState.waiting) {
-    //       return const Center(child: CircularProgressIndicator());
-    //     } else if (usersnap.hasError) {
-    //       return Center(child: Text('Error: ${usersnap.error}'));
-    //     } else if (!usersnap.hasData || usersnap.data == null) {
-    //       return const Center(child: Text('User  not found'));
-    //     }
+    if (curusrid == null && widget.srchUser == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
     final user = widget.srchUser ?? curusrid;
-    if (user != null) {
-      flagconnects = user.connects.contains(curusrid!.userId) ? true : false;
-      flagcollabs = user.collabs.contains(curusrid!.userId) ? true : false;
+    if (user != null && curusrid != null) {
+      flagconnects = user.connects.contains(curusrid!.userId);
+      flagcollabs = user.collabs.contains(curusrid!.userId);
     }
-    // print('user: $user');
+
     return Scaffold(
       appBar: GradientAppBar(
         colors: const [
@@ -171,7 +145,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
           AppColors.back2,
         ],
         title: Text(
-          user != null ? user.usrName : "",
+          user!.usrName,
           style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
@@ -188,7 +162,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
               ), // Menu icon
               onSelected: (String value) {
                 // Handle menu item selection
-                _handleMenuItemSelected(context, value, user!);
+                _handleMenuItemSelected(context, value, user);
               },
               itemBuilder: (BuildContext context) {
                 return <PopupMenuEntry<String>>[
@@ -236,7 +210,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
-                                if (user!.userId != curusrid!.userId)
+                                if (user.userId != curusrid!.userId)
                                   _buildBox(
                                     text: "Chat",
                                     onTap: () {
@@ -332,7 +306,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.rectangle,
                                   image: DecorationImage(
-                                    image: user.profilePic.isNotEmpty
+                                    image: user.profilePic?.isNotEmpty == true
                                         ? NetworkImage(user.profilePic)
                                         : edtdprofimg != null
                                             ? FileImage(edtdprofimg!)
@@ -423,6 +397,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
         ),
       ),
     );
+    // });
   }
 
   Widget _buildBox(

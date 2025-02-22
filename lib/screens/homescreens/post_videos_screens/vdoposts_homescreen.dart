@@ -1,4 +1,5 @@
 import 'package:contxt/controllers/posts/videopost_provider.dart';
+import 'package:contxt/models/user_model.dart';
 import 'package:contxt/screens/homescreens/post_videos_screens/videocardscreen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../commonutilities.dart';
 
 class VideoListScreen extends ConsumerStatefulWidget {
-  const VideoListScreen({super.key});
+  final Contxtuser user;
+  const VideoListScreen({super.key, required this.user});
   @override
   ConsumerState<VideoListScreen> createState() => _VideoListScreenState();
 }
@@ -36,7 +38,12 @@ class _VideoListScreenState extends ConsumerState<VideoListScreen> {
             return PageView(
               scrollDirection: Axis.vertical,
               controller: vdoPageController,
-              children: videos.map((video) => VideoCard(video: video)).toList(),
+              children: videos
+                  .map((video) => VideoCard(
+                        video: video,
+                        user: widget.user,
+                      ))
+                  .toList(),
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),

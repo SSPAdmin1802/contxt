@@ -7,6 +7,7 @@ import 'package:contxt/screens/upload/postupload.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../models/user_model.dart';
 import '../../widgets/appbar.dart';
 
 class LandingScreen extends ConsumerStatefulWidget {
@@ -19,11 +20,27 @@ class LandingScreen extends ConsumerStatefulWidget {
 class _LandingScreenState extends ConsumerState<LandingScreen> {
   late PageController _pageController;
   int _currentScreen = 1;
-
+  late Contxtuser user;
+  bool loading = true;
   @override
   void initState() {
     super.initState();
     _pageController = PageController(initialPage: _currentScreen);
+    usrfetch();
+  }
+
+  usrfetch() async {
+    final userdata =
+        await ref.read(authRepositoryProvider).getCurrentUserData();
+    if (userdata != null) {
+      if (mounted) {
+        setState(() {
+          loading = false;
+          user = userdata;
+        });
+      }
+    }
+
   }
 
   @override
@@ -108,96 +125,110 @@ class _LandingScreenState extends ConsumerState<LandingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: GradientAppBar(
-        colors: const [
-          AppColors.back1, AppColors.back2
-          // Color(0xff71c3f7),
-        ],
-        title: InkWell(
-          onTap: () {
-            showFeedbackDialog(context);
-          },
-          child: Image.asset(
-            'assets/images/contxtwrd_logo.png',
-            color: const Color.fromARGB(239, 234, 76, 9),
-            height: 60,
-            width: 100,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.workspace_premium,
-              size: 30,
-              color: Color.fromARGB(239, 234, 76, 9),
-            ),
-            onPressed: () {
-              showDialog(
-                context: context,
-                barrierDismissible:
-                    false, // Prevent dismissing by tapping outside
-                builder: (BuildContext dialogContext) {
-                  return AlertDialog(
-                    title: const Text('StarBoard'),
-                    content: const SizedBox(
-                      height: 60,
-                      width: 300,
-                      child: Column(
-                        children: [
-                          Text('Results will be anounced soon...'),
-                          Text(
-                            'If you cant see the StarBoard try updating the app.',
-                            style:
-                                TextStyle(color: Color.fromARGB(97, 0, 0, 0)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    actions: <Widget>[
-                      // You can add buttons here if needed, e.g., a "Cancel" button
-                      TextButton(
-                        child: const Text('Close'),
-                        onPressed: () {
-                          Navigator.of(dialogContext)
-                              .pop(); // Dismiss the dialog
-                        },
-                      ),
-                    ],
-                  );
+    return loading
+        ? const Center(child: CircularProgressIndicator())
+        : Scaffold(
+            appBar: GradientAppBar(
+              colors: const [
+                AppColors.back1, AppColors.back2
+                // Color(0xff71c3f7),
+              ],
+              title: InkWell(
+                onTap: () {
+                  showFeedbackDialog(context);
                 },
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.photo_library_outlined,
-                size: 30, color: Color.fromARGB(239, 234, 76, 9)),
-            onPressed: () {
-              // Handle add image button press
-              Navigator.pushNamed(
-                context,
-                PostScreen.routeName,
-              );
-            },
-          ),
-        ],
-      ),
-      body: GestureDetector(
-        onHorizontalDragUpdate: _handleSwipe,
-        child: PageView(
-          controller: _pageController,
-          onPageChanged: (value) {
-            setState(() {
-              _currentScreen = value;
-            });
-          },
-          children: const [
-            AudioListScreen(),
-            HomeScreen(),
-            VideoListScreen(),
-          ],
-        ),
-      ),
-    );
+                child: Image.asset(
+                  'assets/images/contxtwrd_logo.png',
+                  color: const Color.fromARGB(239, 234, 76, 9),
+                  height: 60,
+                  width: 100,
+                ),
+              ),
+              actions: [
+                IconButton(
+                  icon: const Icon(
+                    Icons.workspace_premium,
+                    size: 30,
+                    color: Color.fromARGB(239, 234, 76, 9),
+                  ),
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      barrierDismissible:
+                          false, // Prevent dismissing by tapping outside
+                      builder: (BuildContext dialogContext) {
+                        return AlertDialog(
+                          title: const Text('StarBoard'),
+                          content: const SizedBox(
+                            height: 60,
+                            width: 300,
+                            child: Column(
+                              children: [
+                                Text('Results will be anounced soon...'),
+                                Text(
+                                  'If you cant see the StarBoard try updating the app.',
+                                  style: TextStyle(
+                                      color: Color.fromARGB(97, 0, 0, 0)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          actions: <Widget>[
+                            // You can add buttons here if needed, e.g., a "Cancel" button
+                            TextButton(
+                              child: const Text('Close'),
+                              onPressed: () {
+                                Navigator.of(dialogContext)
+                                    .pop(); // Dismiss the dialog
+                              },
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
+                IconButton(
+                  icon: const Icon(Icons.photo_library_outlined,
+                      size: 30, color: Color.fromARGB(239, 234, 76, 9)),
+                  onPressed: () {
+                    // Handle add image button press
+                    Navigator.pushNamed(
+                      context,
+                      PostScreen.routeName,
+                    );
+                  },
+                ),
+              ],
+            ),
+            body:
+                // user == null
+                //     ? const Center(
+                //         child: CircularProgressIndicator(
+                //           color: Colors.red,
+                //         ),
+                //       )
+                //     :
+                GestureDetector(
+              onHorizontalDragUpdate: _handleSwipe,
+              child: PageView(
+                controller: _pageController,
+                onPageChanged: (value) async {
+                  setState(() {
+                    _currentScreen = value;
+                  });
+                },
+                children: [
+                  AudioListScreen(
+                    user: user,
+                  ),
+                  HomeScreen(user: user),
+                  VideoListScreen(
+                    user: user,
+                  ),
+                ],
+              ),
+            ),
+          );
   }
 }

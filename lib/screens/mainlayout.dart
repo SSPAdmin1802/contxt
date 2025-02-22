@@ -68,35 +68,45 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
           BottomNavigationBarItem(
             icon: Icon(
               Icons.assignment_outlined,
-              color: (_page == 0) ? const Color(0xff71c3f7) : Colors.blueGrey,
+              color: (_page == 0)
+                  ? const Color.fromARGB(239, 234, 76, 9)
+                  : Colors.blueGrey,
             ),
             label: '',
           ),
           BottomNavigationBarItem(
             icon: Icon(
               Icons.connect_without_contact,
-              color: (_page == 1) ? const Color(0xff71c3f7) : Colors.blueGrey,
+              color: (_page == 1)
+                  ? const Color.fromARGB(239, 234, 76, 9)
+                  : Colors.blueGrey,
             ),
             label: '',
           ),
           BottomNavigationBarItem(
             icon: Icon(
               Icons.home,
-              color: (_page == 2) ? const Color(0xff71c3f7) : Colors.blueGrey,
+              color: (_page == 2)
+                  ? const Color.fromARGB(239, 234, 76, 9)
+                  : Colors.blueGrey,
             ),
             label: '',
           ),
           BottomNavigationBarItem(
             icon: Icon(
               Icons.forum_sharp,
-              color: (_page == 3) ? const Color(0xff71c3f7) : Colors.blueGrey,
+              color: (_page == 3)
+                  ? const Color.fromARGB(239, 234, 76, 9)
+                  : Colors.blueGrey,
             ),
             label: '',
           ),
           BottomNavigationBarItem(
             icon: Icon(
               Icons.sensor_occupied_sharp,
-              color: (_page == 4) ? const Color(0xff71c3f7) : Colors.blueGrey,
+              color: (_page == 4)
+                  ? const Color.fromARGB(239, 234, 76, 9)
+                  : Colors.blueGrey,
             ),
             label: '',
           )

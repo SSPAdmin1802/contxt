@@ -13,12 +13,10 @@ import '../../../models/user_model.dart';
 import '../comments_screen.dart';
 
 class VideoCard extends ConsumerStatefulWidget {
+  final Contxtuser user;
   final VdoPostModel video;
 
-  const VideoCard({
-    super.key,
-    required this.video,
-  });
+  const VideoCard({super.key, required this.video, required this.user});
 
   @override
   ConsumerState<VideoCard> createState() => _VideoCardState();
@@ -43,7 +41,7 @@ class _VideoCardState extends ConsumerState<VideoCard> {
     upldrData = await ref
         .read(authRepositoryProvider)
         .getotherUserData(widget.video.uplodrId);
-    userData = ref.watch(authRepositoryProvider).currentUserData;
+    userData = widget.user;
     _videoController =
         VideoPlayerController.networkUrl(Uri.parse(widget.video.vdoPostUrl))
           ..setLooping(true)

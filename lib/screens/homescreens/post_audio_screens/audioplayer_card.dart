@@ -49,14 +49,7 @@ class _AudioCardState extends ConsumerState<AudioCard>
       vsync: this,
     )..repeat();
     _audioPlayer = AudioPlayer();
-    //  _audioPlayer.onPlayerError.listen((msg) {
-    //   print('Audio player error: $msg');
-    //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error playing audio: $msg')));
-    //   setState(() {
-    //     _isPlaying = false; // Ensure button is in correct state
-    //     _playerState = PlayerState.stopped; // Update player state
-    //   });
-    // });
+
     _audioPlayer.onPlayerStateChanged.listen((state) {
       if (!_isDisposed) {
         setState(() {
@@ -68,14 +61,30 @@ class _AudioCardState extends ConsumerState<AudioCard>
             _isPlaying = true; // Update to "Pause"
           } else if (state == PlayerState.paused) {
             _isPlaying = false; // Update to "Play"
+          } else if (state == PlayerState.stopped) {
+            _isPlaying = false; // Update to "Play"
           }
         });
       }
     });
+
+    //   _audioPlayer.((msg) {
+    //   if (!mounted) return;
+    //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error playing audio: $msg')));
+    //   setState(() {
+    //     _isPlaying = false; // Ensure button is in correct state
+    //     _playerState = PlayerState.stopped; // Update player state
+    //   });
+    // });
   }
 
   void _togglePlayback(String audioUrl) async {
     try {
+      if (audioUrl.isEmpty) {
+        showSnackBar(context: context, content: "Audio URL is not valid!");
+        return;
+      }
+
       Uri uri = Uri.parse(audioUrl);
       String encodedUrl = uri.toString();
 
@@ -84,8 +93,6 @@ class _AudioCardState extends ConsumerState<AudioCard>
       } else {
         await _audioPlayer.play(UrlSource(encodedUrl));
       }
-
-      // No need to set _isPlaying here. The listener handles it.
     } catch (e) {
       if (!mounted) return;
       showSnackBar(context: context, content: "Unable to play audio!!!");
@@ -167,10 +174,7 @@ class _AudioCardState extends ConsumerState<AudioCard>
                   color: Colors.black,
                 ),
                 onPressed: () async {
-                  // Start the animation
-                  // final String audiores =
                   _showCommentBottomSheet(widget.audioFile, ref);
-                  // if (!context.mounted) return;
                 },
               ),
             ),
@@ -199,11 +203,11 @@ class _AudioCardState extends ConsumerState<AudioCard>
               : showSnackBar(
                   context: context,
                   content:
-                      'Thankyou for reporting, our team will take necessory actions.');
+                      'Thank you for reporting, our team will take necessary actions.');
         } else if (rctnRes.contains('Failure')) {
           showSnackBar(
               context: context,
-              content: 'Some eror occurred, try again later.');
+              content: 'Some error occurred, try again later.');
         }
         Navigator.pop(context);
       } else if (event == 'Suggestion') {

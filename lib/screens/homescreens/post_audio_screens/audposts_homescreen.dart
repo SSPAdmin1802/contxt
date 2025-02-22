@@ -1,20 +1,20 @@
 import 'package:contxt/controllers/posts/audiopost_provider.dart';
+import 'package:contxt/models/user_model.dart';
 import 'package:contxt/screens/homescreens/post_audio_screens/audioplayer_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import '../../../commonutilities.dart';
-import '../../../controllers/auth/auth_provider.dart';
 
 class AudioListScreen extends ConsumerWidget {
-  const AudioListScreen({super.key});
+  final Contxtuser user;
+  const AudioListScreen({super.key, required this.user});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final audioFilesAsyncValue = ref.watch(audioFilesProvider);
-    final user = ref.watch(authRepositoryProvider).currentUserData;
-    if (user == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    // final user = ref.watch(authRepositoryProvider).currentUserData;
+    // if (user == null) {
+    //   return const Center(child: CircularProgressIndicator());
+    // }
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(

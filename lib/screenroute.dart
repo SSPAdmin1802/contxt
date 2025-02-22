@@ -1,4 +1,4 @@
-import 'package:contxt/screens/homescreens/post_images_screens/imgposts_homescreen.dart';
+// import 'package:contxt/screens/homescreens/post_images_screens/imgposts_homescreen.dart';
 import 'package:contxt/screens/homescreens/post_images_screens/image_desc_screen.dart';
 import 'package:contxt/screens/profile_screens/edit_profile.dart';
 import 'package:contxt/screens/profile_screens/user_profile.dart';
@@ -7,10 +7,11 @@ import 'package:flutter/material.dart';
 
 Route<dynamic> screenRoutes(RouteSettings settings) {
   switch (settings.name) {
-    case HomeScreen.routeName:
-      return MaterialPageRoute(
-        builder: (context) => const HomeScreen(),
-      );
+    // case HomeScreen.routeName:
+    //   return MaterialPageRoute(
+        
+    //     builder: (context) => const HomeScreen(),
+    //   );
     case UserProfileScreen.routeName:
       return MaterialPageRoute(
         builder: (context) => const UserProfileScreen(),
