@@ -37,16 +37,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   void _pickImage(BuildContext context) async {
     File? imageFile = await selectImage(context);
-    if (imageFile != null) {
-      // Do something with the selected image file
-      setState(() {
-        profimg = imageFile;
-      });
-    } else {
-      if (!context.mounted) return;
-      showSnackBar(context: context, content: "Image not selected");
+    // Do something with the selected image file
+    setState(() {
+      profimg = imageFile;
+    });
     }
-  }
 
   void produpdate(BuildContext context, proimg, usrname, bioo, phno) async {
     setState(() {

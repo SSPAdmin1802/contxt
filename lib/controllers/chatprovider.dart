@@ -136,9 +136,8 @@ class ChatRepository {
           return const AnonChatDialog(); // Replace with your alert dialog widget
         },
       );
-      if (chatanonymus == null) return;
       List chats = [];
-      if (chatanonymus) {
+      if (chatanonymus!) {
         chats = await ref
             .read(chatRepositoryProvider)
             .fetchUsrChats(user1, false, true);

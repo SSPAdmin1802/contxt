@@ -22,15 +22,10 @@ class _CreateTTScreenState extends ConsumerState<CreateTTScreen> {
 
   void _pickImage(BuildContext context) async {
     File? imageFile = await selectImage(context);
-    if (imageFile != null) {
-      setState(() {
-        ttProfpic = imageFile;
-      });
-    } else {
-      if (!context.mounted) return;
-      showSnackBar(context: context, content: "Image not selected");
+    setState(() {
+      ttProfpic = imageFile;
+    });
     }
-  }
 
   void _createTT(BuildContext context) async {
     if (_formKey.currentState!.validate()) {
