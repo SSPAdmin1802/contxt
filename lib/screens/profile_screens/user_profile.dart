@@ -306,7 +306,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.rectangle,
                                   image: DecorationImage(
-                                    image: user.profilePic?.isNotEmpty == true
+                                    image: user.profilePic.isNotEmpty == true
                                         ? NetworkImage(user.profilePic)
                                         : edtdprofimg != null
                                             ? FileImage(edtdprofimg!)

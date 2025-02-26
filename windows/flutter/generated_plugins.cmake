@@ -4,14 +4,15 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
+  battery_plus
   cloud_firestore
   connectivity_plus
   file_selector_windows
   firebase_auth
   firebase_core
   firebase_storage
-  flutter_webrtc
   permission_handler_windows
+  stream_webrtc_flutter
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
