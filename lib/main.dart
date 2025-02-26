@@ -47,7 +47,7 @@ void main() async {
 //     }
 //   }
 //   return null;
-// }
+// }g
 
 class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
@@ -56,41 +56,12 @@ class MyApp extends ConsumerStatefulWidget {
   ConsumerState<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    super.didChangeAppLifecycleState(state);
-    if (state == AppLifecycleState.detached) {
-      // App is about to be terminated
-      _onAppExit();
-    }
-  }
-
-  void _onAppExit() {
-    // Your code to be executed on app exit
-    // print('Executing onAppExit function...');
-    // Example: Save some data
-    // ...
-  }
-
+class _MyAppState extends ConsumerState<MyApp> {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Contxt',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,

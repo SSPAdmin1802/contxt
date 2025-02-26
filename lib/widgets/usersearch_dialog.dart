@@ -99,7 +99,10 @@ class _SearchUsersDialogState extends State<SearchUsersDialog> {
                         final user = _filteredUsers[index];
                         return ListTile(
                           leading: CircleAvatar(
-                            backgroundImage: NetworkImage(user['profilePic']),
+                            backgroundImage: user['profilePic'] != ''
+                                ? NetworkImage(user['profilePic'])
+                                : const AssetImage(
+                                    'assets/images/sampleprof.jpeg'),
                           ),
                           title: Text(user['usrName']),
                           onTap: () =>
