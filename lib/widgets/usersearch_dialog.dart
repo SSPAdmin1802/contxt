@@ -32,9 +32,11 @@ class _SearchUsersDialogState extends State<SearchUsersDialog> {
       setState(() {
         _users = querySnapshot.docs;
         // _filteredUsers = _users; // Initialize filtered users
-        _filteredUsers = _users
-            .where((user) => user.id != FirebaseAuth.instance.currentUser!.uid)
-            .toList();
+        final currentUserId = FirebaseAuth.instance.currentUser?.uid;
+        _filteredUsers = currentUserId != null
+            ? _users.where((user) => user.id != currentUserId).toList()
+            : _users;
+
         _isLoading = false;
       });
     } catch (e) {
@@ -104,7 +106,8 @@ class _SearchUsersDialogState extends State<SearchUsersDialog> {
                                 : const AssetImage(
                                     'assets/images/sampleprof.jpeg'),
                           ),
-                          title: Text(user['usrName']),
+                          title: Text(user['usrName'] ?? ''),
+
                           onTap: () =>
                               _returnSelectedUser(user), // Return user on tap
                         );

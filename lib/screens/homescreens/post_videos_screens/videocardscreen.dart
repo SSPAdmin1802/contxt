@@ -42,14 +42,21 @@ class _VideoCardState extends ConsumerState<VideoCard> {
         .read(authRepositoryProvider)
         .getotherUserData(widget.video.uplodrId);
     userData = widget.user;
-    _videoController =
-        VideoPlayerController.networkUrl(Uri.parse(widget.video.vdoPostUrl))
-          ..setLooping(true)
-          ..initialize().then((_) {
-            setState(() {
-              _isLoading = false;
-            });
-          });
+    try {
+      _videoController =
+      VideoPlayerController.networkUrl(Uri.parse(widget.video.vdoPostUrl))
+        ..setLooping(true);
+      await _videoController!.initialize();
+      setState(() {
+        _isLoading = false;
+      });
+    } catch (e) {
+      print('Error initializing video: $e');
+      // Handle the error appropriately, e.g., show an error message to the user
+      setState(() {
+        _isLoading = false; // Ensure loading indicator is hidden
+      });
+    }
   }
 
   void onReactionClick(

@@ -9,7 +9,7 @@ Route<dynamic> screenRoutes(RouteSettings settings) {
   switch (settings.name) {
     // case HomeScreen.routeName:
     //   return MaterialPageRoute(
-        
+
     //     builder: (context) => const HomeScreen(),
     //   );
     case UserProfileScreen.routeName:
@@ -23,8 +23,10 @@ Route<dynamic> screenRoutes(RouteSettings settings) {
       final bio = arguments['bio'];
       final phno = arguments['phno'];
       final profilePic = arguments['profilePic'];
+      final dob = arguments['dob'];
       return MaterialPageRoute(
         builder: (context) => EditProfileScreen(
+          dob: DateTime.tryParse(dob ?? ''),
           name: name,
           uid: uid,
           bio: bio,

@@ -36,7 +36,7 @@ class AuthRepository {
   User? get currentUser => currUsr;
   // Contxtuser? get currentUserData => curruserdata;
   Future<Contxtuser?> get currentUserData async =>
-    curruserdata ?? await getCurrentUserData();
+      curruserdata ?? await getCurrentUserData();
 
   currentUserAuth() {
     return FirebaseAuth.instance.currentUser!;
@@ -74,18 +74,19 @@ class AuthRepository {
     curruserdata = user;
     return user;
   }
-     void exitapp() {
+
+  void exitapp() {
     auth.signOut();
   }
 
   updateConcts(String otrusrId, String crusrId, bool update) {
     update
         ? firestore.collection('contxtusers').doc(otrusrId).update({
-      'connects': FieldValue.arrayUnion([crusrId])
-    })
+            'connects': FieldValue.arrayUnion([crusrId])
+          })
         : firestore.collection('contxtusers').doc(otrusrId).update({
-      'connects': FieldValue.arrayRemove([crusrId])
-    });
+            'connects': FieldValue.arrayRemove([crusrId])
+          });
   }
 
   Future<bool> ftchcolcon(String collconn, usrid, srchingid) async {
@@ -114,11 +115,11 @@ class AuthRepository {
   updateCollabs(String otrusrId, String crusrId, bool update) {
     update
         ? firestore.collection('contxtusers').doc(otrusrId).update({
-      'collabs': FieldValue.arrayUnion([crusrId])
-    })
+            'collabs': FieldValue.arrayUnion([crusrId])
+          })
         : firestore.collection('contxtusers').doc(otrusrId).update({
-      'collabs': FieldValue.arrayRemove([crusrId])
-    });
+            'collabs': FieldValue.arrayRemove([crusrId])
+          });
   }
 
   Future<bool> isUsernameUnique(String username) async {
@@ -279,8 +280,8 @@ class AuthRepository {
     }
   }
 
-  Future<String> updateProfile(
-      File? profileimage, String bio, String phno, String uid, Ref ref) async {
+  Future<String> updateProfile(File? profileimage, String? bio, String? phno,
+      String uid, String? dob, Ref ref) async {
     String res = 'Failure';
     String photoUrl = '';
 
@@ -295,8 +296,28 @@ class AuthRepository {
       //   'profilePic': photoUrl
       // };
       CollectionReference contxtusers = firestore.collection('contxtusers');
-      if (bio != '') await contxtusers.doc(uid).update({'bio': bio});
-      if (phno != '') await contxtusers.doc(uid).update({'phoneNumber': phno});
+      if (dob != null) {
+        final docRef = contxtusers.doc(uid);
+        final docSnapshot = await docRef.get();
+        if (docSnapshot.exists) {
+          final data = docSnapshot.data() as Map<String, dynamic>;
+          List<dynamic> existingOthers = data['others'] ?? [];
+
+          // 2. Create a new array
+          List<dynamic> newOthers = [];
+
+          // 3. Insert at the beginning
+          newOthers.insert(0, {'DOB': dob});
+
+          // 4. Add existing elements (if any)
+          newOthers.addAll(existingOthers);
+
+          // 5. Update Firestore with the new array
+          await docRef.update({'others': newOthers});
+        }
+      }
+      if (bio != null) await contxtusers.doc(uid).update({'bio': bio});
+      if (phno != null) await contxtusers.doc(uid).update({'phoneNumber': phno});
       if (photoUrl != '') {
         await contxtusers.doc(uid).update({'profilePic': photoUrl});
       }

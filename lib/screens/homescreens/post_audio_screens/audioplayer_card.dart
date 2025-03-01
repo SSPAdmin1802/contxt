@@ -154,7 +154,9 @@ class _AudioCardState extends ConsumerState<AudioCard>
                 children: [
                   IconButton(
                     icon: Icon(
-                      _isPlaying ? Icons.pause : Icons.play_arrow,
+                      (!_isPlaying || _playerState == PlayerState.stopped)
+                          ? Icons.play_arrow
+                          : Icons.pause,
                       size: 40,
                       color: Colors.white,
                     ),

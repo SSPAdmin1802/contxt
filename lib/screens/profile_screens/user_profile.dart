@@ -96,6 +96,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
         final edtdval = await Navigator.pushNamed(
             context, EditProfileScreen.routeName,
             arguments: {
+              'dob':usrdata.others.isEmpty?'':usrdata.others[0]['DOB'],
               'name': usrdata.usrName,
               'uid': usrdata.userId,
               'bio': usrdata.bio,
@@ -129,6 +130,9 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     if (curusrid == null && widget.srchUser == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (widget.srchUser != null && curusrid == null) {
       return const Center(child: CircularProgressIndicator());
     }
 
