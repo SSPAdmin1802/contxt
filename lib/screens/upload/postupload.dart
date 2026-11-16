@@ -30,18 +30,35 @@ class _PostScreenState extends ConsumerState<PostScreen>
   ]; // Define at class level
   VideoPlayerController? _videoController; // Controller for video playback
   bool _isPlaying = false; // Track video playback state
-  late AnimationController
-      _animationController; // Define the animation controller
-  late AudioPlayer _audioPlayer = AudioPlayer();
+  AnimationController? _animationController; // Define the animation controller
+  late AudioPlayer? _audioPlayer = AudioPlayer();
   final TextEditingController _textController = TextEditingController();
 
   @override
   void dispose() {
-    _animationController.dispose(); // Dispose of the animation controller
+    super.dispose(); // Call the superclass dispose method
+    _textController.dispose();
+    if (_animationController != null) {
+      _animationController!.dispose(); // Dispose of the animation controller
+    } // Dispose of the animation controller
     _videoController
         ?.dispose(); // Dispose of the video controller if initialized
-    _audioPlayer.dispose();
-    super.dispose(); // Call the superclass dispose method
+    _audioPlayer?.dispose();
+    for (final controller in _captionControllers) {
+      controller.dispose();
+    }
+  }
+
+  @override
+  void deactivate() {
+    super.deactivate();
+    // Pause the video when the widget is deactivated
+    if (_videoController != null && _videoController!.value.isPlaying) {
+      _videoController!.pause();
+    }
+    if (_audioPlayer != null && _isPlaying) {
+      _audioPlayer!.pause();
+    }
   }
 
   Future<void> _uploadPost(BuildContext context) async {
@@ -61,17 +78,44 @@ class _PostScreenState extends ConsumerState<PostScreen>
     final curuser = ref.watch(authRepositoryProvider).currentUser;
     if (curuser == null) return;
     String upldres = '';
-    if (selectedType == 'Image') {
-      upldres = await ref.read(imageRepositoryProvider).uploadPicPost(
-          _captionControllers, File(selectedFile!), selectedType!, curuser.uid);
-    } else if (selectedType == 'Video') {
-      upldres = await ref.read(videoRepositoryProvider).uploadVdoPost(
-          _captionControllers, File(selectedFile!), selectedType!, curuser.uid);
-    } else if (selectedType == 'Audio') {
-      upldres = await ref.read(audioRepositoryProvider).uploadAdoPost(
-          _captionControllers, File(selectedFile!), selectedType!, curuser.uid);
-    } else if (selectedType == 'Text') {}
-
+    try {
+      if (selectedType == 'Image') {
+        upldres = await ref.read(imageRepositoryProvider).uploadPicPost(
+            _captionControllers,
+            File(selectedFile!),
+            selectedType!,
+            curuser.uid);
+      } else if (selectedType == 'Video') {
+        final compressedPath = await compressVideoplus(selectedFile!);
+        if (compressedPath != null &&
+            compressedPath.contains('Failure') &&
+            context.mounted) {
+          showSnackBar(context: context, content: compressedPath);
+          setState(() {
+            isLoading = false;
+          });
+          return;
+        }
+        upldres = await ref.read(videoRepositoryProvider).uploadVdoPost(
+            _captionControllers,
+            File(compressedPath!),
+            selectedType!,
+            curuser.uid);
+      } else if (selectedType == 'Audio') {
+        upldres = await ref.read(audioRepositoryProvider).uploadAdoPost(
+            _captionControllers,
+            File(selectedFile!),
+            selectedType!,
+            curuser.uid);
+      } else if (selectedType == 'Text') {}
+    } catch (e) {
+      if (context.mounted) {
+        showSnackBar(context: context, content: e.toString());
+      }
+      setState(() {
+        isLoading = false;
+      });
+    }
     // Clear the form
     _textController.clear();
     _captionControllers.clear();
@@ -125,10 +169,14 @@ class _PostScreenState extends ConsumerState<PostScreen>
       ),
       body: Center(
           child: Stack(children: [
-        selectedFile == null && selectedType == null
-            ? Center(
+        (selectedFile == null && selectedType == null) ||
+                (selectedFile == null && selectedType != null)
+            ? const Center(
+                child: Padding(
+                padding: EdgeInsets.all(16.0),
                 child: Text(
-                    'Selected Type: $selectedType\nSelected File: $selectedFile'))
+                    'You are currently using the basic version of this app. To ensure your safety and privacy, we recommend that you do not upload personal posts or any content that could potentially cause issues.'),
+              ))
             : selectedFile == null && selectedType == 'Text'
                 ? _buildTextAreaDiaplay()
                 : _buildMediaDisplay(),
@@ -363,12 +411,12 @@ class _PostScreenState extends ConsumerState<PostScreen>
           children: [
             // Rotating disc animation
             AnimatedBuilder(
-              animation: _animationController,
+              animation: _animationController!,
               builder: (context, child) {
                 return Transform.rotate(
                   angle: !_isPlaying
                       ? 0
-                      : _animationController.value *
+                      : _animationController!.value *
                           2 *
                           3.14159, // Full rotation
                   child: Container(
@@ -415,8 +463,8 @@ class _PostScreenState extends ConsumerState<PostScreen>
                     onPressed: () {
                       setState(() {
                         _isPlaying
-                            ? _audioPlayer.pause()
-                            : _audioPlayer.play(DeviceFileSource(
+                            ? _audioPlayer!.pause()
+                            : _audioPlayer!.play(DeviceFileSource(
                                 selectedFile!)); // Updated to use DeviceFileSource
                         _isPlaying = !_isPlaying;
                       });
@@ -485,29 +533,40 @@ class _PostScreenState extends ConsumerState<PostScreen>
                 : FileType.video,
       );
       setState(() {
-        isLoading=true;
+        isLoading = true;
       });
       if (result != null) {
-
-        final filesingle = result.files.single;
-
-        // Check file size
-        if (filesingle.size >
-            (selectedType == 'Audio' ? 5 * 1024 * 1024 : 20 * 1024 * 1024)) {
-          // Handle file size validation
-          if (!mounted) return;
-          if (selectedType == 'Video') {
-            showSnackBar(
-                context: context, content: 'File size exceeds 10 MB limit ');
-          } else {
-            showSnackBar(
-                context: context, content: 'File size exceeds 5 MB limit ');
-          }
+        final validatefile = await validateMedia(result.files.single.path!);
+        if (validatefile != null && mounted) {
+          showSnackBar(context: context, content: validatefile);
           setState(() {
-            isLoading=false;
+            isLoading = false;
           });
           return;
         }
+        setState(() {
+          isLoading = false;
+        });
+        // final filesingle = result.files.single;
+
+        // Check file size
+        // if (filesingle.size >
+        //     (selectedType == 'Audio' ? 5 * 1024 * 1024 : 20 * 1024 * 1024)) {
+        //   // Handle file size validation
+        //   if (!mounted) return;
+        //   // if (selectedType == 'Video') {
+        //   //   showSnackBar(
+        //   //       context: context, content: 'File size exceeds 10 MB limit ');
+        //   // } else
+        //    {
+        //     showSnackBar(
+        //         context: context, content: 'File size exceeds 5 MB limit ');
+        //   }
+        //   setState(() {
+        //     isLoading = false;
+        //   });
+        //   return;
+        // }
 
         setState(
           () {
@@ -540,7 +599,7 @@ class _PostScreenState extends ConsumerState<PostScreen>
                   },
                 );
             }
-          isLoading=false;
+            isLoading = false;
           },
         );
       }

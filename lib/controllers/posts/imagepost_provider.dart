@@ -11,7 +11,6 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
-import 'package:video_compress/video_compress.dart';
 
 final imageRepositoryProvider = Provider((ref) => ImageRepository(
     auth: FirebaseAuth.instance,
@@ -109,21 +108,21 @@ class ImageRepository {
       return path;
     }
 
-    Future<String> vdoComprs(String filePath) async {
-      try {
-        final file = File(filePath);
-        if (await file.exists()) {
-          final compressedFile = await VideoCompress.compressVideo(filePath,
-              quality: VideoQuality.MediumQuality);
-          if (compressedFile != null) {
-            return compressedFile.path!;
-          }
-        }
-      } catch (err) {
-        return err.toString();
-      }
-      return 'Failure';
-    }
+    // Future<String> vdoComprs(String filePath) async {
+    //   try {
+    //     final file = File(filePath);
+    //     if (await file.exists()) {
+    //       final compressedFile = await VideoCompress.compressVideo(filePath,
+    //           quality: VideoQuality.MediumQuality);
+    //       if (compressedFile != null) {
+    //         return compressedFile.path!;
+    //       }
+    //     }
+    //   } catch (err) {
+    //     return err.toString();
+    //   }
+    //   return 'Failure';
+    // }
 
     // Method to convert audio file to binary string
     Future<String> audioFileToBinaryString(String filePath) async {
@@ -131,9 +130,8 @@ class ImageRepository {
       return base64Encode(bytes); // Convert bytes to a base64 string
     }
 
-    final compressedFile = type == "Video"
-        ? vdoComprs(filePath)
-        : type == "Image"
+    final compressedFile = 
+         type == "Image"
             ? imgComprs(filePath)
             : audioFileToBinaryString(filePath);
     return compressedFile;

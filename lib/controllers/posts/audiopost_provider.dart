@@ -46,9 +46,7 @@ class VideoRepository {
           return 'User data is not available';
       }
 
-      String audoimgUrl = currentUserData == null
-          ? 'https://image-processor-storage.s3.us-west-2.amazonaws.com/images/3cf61c1011912a2173ea4dfa260f1108/halo-of-neon-ring-illuminated-in-the-stunning-landscape-of-yosemite.jpg'
-          : currentUserData.profilePic;
+      String audoimgUrl = currentUserData.profilePic;
 
       AdoPostModel post = AdoPostModel(
           adoImgUrl: audoimgUrl,

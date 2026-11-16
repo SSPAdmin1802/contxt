@@ -167,7 +167,7 @@ class _CreatePetitionScreenState extends ConsumerState<CreatePetitionScreen> {
                   // Petition Type and Media Type Dropdowns
 
                   DropdownButtonFormField<String>(
-                    value: _selectedPetitionType,
+                    initialValue: _selectedPetitionType,
                     hint: const Text(
                       'Select Petition Type',
                     ),
@@ -191,7 +191,7 @@ class _CreatePetitionScreenState extends ConsumerState<CreatePetitionScreen> {
                   ),
                   const SizedBox(height: 15),
                   DropdownButtonFormField<String>(
-                    value: _selectedMediaType,
+                    initialValue: _selectedMediaType,
                     hint: const Text('Select Media Type'),
                     items: _mediaTypes.map((type) {
                       return DropdownMenuItem(
