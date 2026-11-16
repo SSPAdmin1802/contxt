@@ -1,0 +1,2 @@
+C:/Users/shiva/Documents/contxt/android/app/.cxx/RelWithDebInfo/1ei4w4e6/x86_64/CMakeFiles/edit_cache.dir
+C:/Users/shiva/Documents/contxt/android/app/.cxx/RelWithDebInfo/1ei4w4e6/x86_64/CMakeFiles/rebuild_cache.dir
